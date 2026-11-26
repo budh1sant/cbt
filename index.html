@@ -401,7 +401,17 @@
       "nama": "Budi Santoso",
       "kelas": "XII TKJ 2"
     }
-  ]
+  ],
+  "auth": {
+    "admin": {
+      "username": "admin",
+      "password": "admin123"
+    },
+    "guru": {
+      "username": "guru",
+      "password": "guru123"
+    }
+  }
 }
 </script>
 
@@ -414,7 +424,7 @@ var LS_KEY = "aplikasiUjianOnline.v1";
 var state = null;
 
 function defaultState(){
-  return { settings:{ title:"Ujian Tanpa Judul", duration:30, kkm:70, shuffleQ:false, shuffleOpt:false, school:"", logo:"", examLink:"" }, questions:[], accounts:[] };
+  return { settings:{ title:"Ujian Tanpa Judul", duration:30, kkm:70, shuffleQ:false, shuffleOpt:false, school:"", logo:"", examLink:"" }, questions:[], accounts:[], auth:{ admin:{ username:"admin", password:"admin123" }, guru:{ username:"guru", password:"guru123" } } };
 }
 function normalizeState(s){
   if(!s || typeof s !== "object") return defaultState();
@@ -444,6 +454,13 @@ function normalizeState(s){
       return { username:String(a.username), password:String(a.password == null ? "" : a.password), nama:String(a.nama || ""), kelas:String(a.kelas || "") };
     });
   }
+  ["admin","guru"].forEach(function(role){
+    var src = (s.auth && s.auth[role]) ? s.auth[role] : {};
+    var du = String(src.username == null ? "" : src.username).trim();
+    var dp = String(src.password == null ? "" : src.password);
+    if(du) d.auth[role].username = du;
+    if(dp) d.auth[role].password = dp;
+  });
   return d;
 }
 function loadState(){
@@ -546,6 +563,54 @@ function logoCenteredHTML(){
   return l ? '<div style="text-align:center;margin:2px 0 8px"><img class="logo-home" src="' + l + '" alt="Logo sekolah"></div>' : "";
 }
 
+/* ================= Login Admin & Guru ================= */
+var adminSession = false;
+var guruSession = false;
+var DEFAULT_AUTH = { admin:{ username:"admin", password:"admin123" }, guru:{ username:"guru", password:"guru123" } };
+function isDefaultPassword(role){
+  return !!(state.auth && state.auth[role] && state.auth[role].password === DEFAULT_AUTH[role].password);
+}
+function renderRoleLogin(role, errMsg){
+  if(role === "admin" && adminSession){ renderAdmin("akun"); return; }
+  if(role === "guru" && guruSession){ renderTeacher(); return; }
+  stopTimer();
+  var label = role === "admin" ? "Admin" : "Guru";
+  setHTML('<button class="btn ghost sm" onclick="renderHome()">&larr; Kembali</button>' +
+    '<div class="card" style="max-width:520px;margin-left:auto;margin-right:auto">' + logoCenteredHTML() +
+    '<h2>Masuk — Mode ' + label + '</h2>' + schoolLineHTML() +
+    '<p class="muted">Masukkan username dan password ' + label.toLowerCase() + ' untuk melanjutkan.</p>' +
+    (errMsg ? '<div class="alert err">' + esc(errMsg) + "</div>" : "") +
+    '<form onsubmit="return doRoleLogin(event,\'' + role + '\')">' +
+    '<label class="field"><span>Username</span><input type="text" id="lr-user" autocomplete="username" aria-label="Username"></label>' +
+    '<label class="field"><span>Password</span><input type="password" id="lr-pass" autocomplete="current-password" aria-label="Password"></label>' +
+    '<button class="btn block" type="submit">Masuk</button></form>' +
+    (isDefaultPassword(role) ? '<p class="small muted" style="margin-top:12px">Akun default: admin / admin123 (Admin) atau guru / guru123 (Guru) — segera ubah setelah login pertama</p>' : "") +
+    "</div>" + creditHTML());
+  var u = document.getElementById("lr-user"); if(u) u.focus();
+}
+function doRoleLogin(ev, role){
+  ev.preventDefault();
+  var user = document.getElementById("lr-user").value.trim();
+  var pass = document.getElementById("lr-pass").value;
+  var acc = state.auth ? state.auth[role] : null;
+  if(!acc || acc.username.toLowerCase() !== user.toLowerCase() || acc.password !== pass){
+    renderRoleLogin(role, "Username atau password salah");
+    var u2 = document.getElementById("lr-user"); if(u2) u2.value = user;
+    var p2 = document.getElementById("lr-pass"); if(p2) p2.focus();
+    return false;
+  }
+  if(role === "admin"){ adminSession = true; renderAdmin("akun"); }
+  else{ guruSession = true; renderTeacher(); }
+  return false;
+}
+function logoutAdmin(){ adminSession = false; renderHome(); toast("Anda telah keluar dari Mode Admin."); }
+function logoutGuru(){ guruSession = false; renderHome(); toast("Anda telah keluar dari Mode Guru."); }
+function validateNewPassword(newP, confP){
+  if(!newP || newP.length < 4) return "Password baru harus minimal 4 karakter.";
+  if(newP !== confP) return "Konfirmasi password tidak sama dengan password baru.";
+  return null;
+}
+
 /* ================= Layar Awal ================= */
 function renderHome(){
   stopTimer();
@@ -554,8 +619,8 @@ function renderHome(){
     "<h1>Aplikasi Ujian Online — Admin, Guru &amp; Siswa</h1>" + schoolLineHTML() +
     "<p class='muted'>Pilih mode untuk memulai. Admin mengelola data siswa dan pengaturan sekolah, guru menyiapkan soal dan mengatur ujian, siswa masuk dengan akun yang diberikan lalu mengerjakan ujian.</p>" +
     '<div class="roles">' +
-      '<button class="role" onclick="renderAdmin(\'akun\')"><div class="rt">Mode Admin</div><div class="rd">Kelola akun siswa (tambah &amp; upload CSV), pengaturan sekolah (nama + logo), rekap nilai, dan unduh file ujian.</div></button>' +
-      '<button class="role" onclick="renderTeacher()"><div class="rt">Mode Guru</div><div class="rd">Buat &amp; edit soal (gambar + rumus matematika), atur ujian, dan upload soal lewat template CSV.</div></button>' +
+      '<button class="role" onclick="renderRoleLogin(\'admin\')"><div class="rt">Mode Admin</div><div class="rd">Masuk dengan akun admin untuk mengelola akun siswa (tambah &amp; upload CSV), pengaturan sekolah (nama + logo), kartu login siswa, rekap nilai, dan unduh file ujian.</div></button>' +
+      '<button class="role" onclick="renderRoleLogin(\'guru\')"><div class="rt">Mode Guru</div><div class="rd">Masuk dengan akun guru untuk membuat &amp; edit soal (gambar + rumus matematika), mengatur ujian, dan upload soal lewat template CSV.</div></button>' +
       '<button class="role" onclick="enterStudent()"><div class="rt">Mode Siswa</div><div class="rd">Masuk dengan username &amp; password dari guru, kerjakan ujian, dan lihat hasil serta pembahasan.</div></button>' +
     "</div>" +
     '<div class="card flat"><h3>' + esc(state.settings.title) + '</h3>' +
@@ -572,12 +637,14 @@ var editingAccount = null; // username akun yang sedang diedit
 
 function adminTabsHTML(){
   function tab(id, label){ return '<button class="' + (adminTab === id ? "on" : "") + '" onclick="renderAdmin(\'' + id + '\')">' + label + "</button>"; }
-  return '<div class="row between"><button class="btn ghost sm" onclick="renderHome()">&larr; Kembali</button>' +
-    '<span class="badge info">Mode Admin</span></div>' +
-    '<div class="tabs">' + tab("akun","Kelola Akun Siswa") + tab("sekolah","Pengaturan Sekolah") + tab("kartu","Kartu Login Siswa") + tab("rekap","Rekap Nilai") + tab("bagikan","Bagikan Ujian") + "</div>";
+  return '<div class="row between"><span class="badge info">Mode Admin</span>' +
+    '<button class="btn ghost sm" onclick="logoutAdmin()">Keluar / Logout</button></div>' +
+    '<div class="tabs">' + tab("akun","Kelola Akun Siswa") + tab("sekolah","Pengaturan Sekolah") + tab("akses","Akun Admin & Guru") + tab("kartu","Kartu Login Siswa") + tab("rekap","Rekap Nilai") + tab("bagikan","Bagikan Ujian") + "</div>";
 }
 function renderAdmin(tab){
+  if(!adminSession){ renderRoleLogin("admin"); return; }
   adminTab = tab || adminTab;
+  if(adminTab === "akses") return renderAccessTab();
   if(adminTab === "sekolah") return renderSchoolTab();
   if(adminTab === "kartu") return renderLoginCards();
   if(adminTab === "rekap") return renderRekap();
@@ -585,10 +652,11 @@ function renderAdmin(tab){
   return renderAccounts();
 }
 function guruHeaderHTML(){
-  return '<div class="row between"><button class="btn ghost sm" onclick="renderHome()">&larr; Kembali</button>' +
-    '<span class="badge info">Mode Guru</span></div>';
+  return '<div class="row between"><span class="badge info">Mode Guru</span>' +
+    '<button class="btn ghost sm" onclick="logoutGuru()">Keluar / Logout</button></div>';
 }
 function renderTeacher(){
+  if(!guruSession){ renderRoleLogin("guru"); return; }
   return renderSoalTab();
 }
 
@@ -609,6 +677,52 @@ function renderSchoolTab(){
 function saveSchoolSettings(){
   state.settings.school = document.getElementById("set-school").value.trim();
   saveState(); toast("Pengaturan sekolah tersimpan."); renderSchoolTab();
+}
+
+/* ---------- Tab Akun Admin & Guru (Admin) ---------- */
+function renderAccessTab(){
+  var html = adminTabsHTML();
+  html += '<div class="card"><h2>Akun Admin &amp; Guru</h2>' +
+    '<p class="small muted">Akun di bawah ini dipakai untuk masuk ke Mode Admin dan Mode Guru. Perubahan tersimpan di perangkat ini (localStorage) dan ikut terbawa saat <b>Unduh File Ujian (index.html)</b> di tab Bagikan Ujian.</p>' +
+    '<h3>Ganti Password Admin</h3>' +
+    '<p class="small muted">Username admin saat ini: <b>' + esc(state.auth.admin.username) + '</b></p>' +
+    '<label class="field"><span>Password lama</span><input type="password" id="ap-old" autocomplete="current-password"></label>' +
+    '<div class="grid2">' +
+      '<label class="field"><span>Password baru (minimal 4 karakter)</span><input type="password" id="ap-new" autocomplete="new-password"></label>' +
+      '<label class="field"><span>Konfirmasi password baru</span><input type="password" id="ap-conf" autocomplete="new-password"></label>' +
+    '</div>' +
+    '<div class="row"><button class="btn" onclick="saveAdminPassword()">Simpan Password Admin</button></div>' +
+    '<hr class="sep">' +
+    '<h3>Akun Guru</h3>' +
+    '<p class="small muted">Admin dapat mengganti username dan password yang dipakai guru untuk masuk ke Mode Guru.</p>' +
+    '<label class="field"><span>Username guru</span><input type="text" id="gp-user" autocomplete="off" value="' + esc(state.auth.guru.username) + '"></label>' +
+    '<div class="grid2">' +
+      '<label class="field"><span>Password baru guru (minimal 4 karakter)</span><input type="password" id="gp-new" autocomplete="new-password"></label>' +
+      '<label class="field"><span>Konfirmasi password baru</span><input type="password" id="gp-conf" autocomplete="new-password"></label>' +
+    '</div>' +
+    '<div class="row"><button class="btn" onclick="saveGuruAccount()">Simpan Akun Guru</button></div></div>';
+  setHTML(html);
+}
+function saveAdminPassword(){
+  var oldP = document.getElementById("ap-old").value;
+  var newP = document.getElementById("ap-new").value;
+  var confP = document.getElementById("ap-conf").value;
+  if(oldP !== state.auth.admin.password){ toast("Password lama salah."); return; }
+  var err = validateNewPassword(newP, confP);
+  if(err){ toast(err); return; }
+  state.auth.admin.password = newP;
+  saveState(); toast("Password admin berhasil diganti."); renderAccessTab();
+}
+function saveGuruAccount(){
+  var user = document.getElementById("gp-user").value.trim();
+  var newP = document.getElementById("gp-new").value;
+  var confP = document.getElementById("gp-conf").value;
+  if(!user){ toast("Username guru tidak boleh kosong."); return; }
+  var err = validateNewPassword(newP, confP);
+  if(err){ toast(err); return; }
+  state.auth.guru.username = user;
+  state.auth.guru.password = newP;
+  saveState(); toast("Akun guru berhasil diperbarui."); renderAccessTab();
 }
 
 /* ---------- Tab Bagikan Ujian (Admin) ---------- */
@@ -738,8 +852,27 @@ function renderSoalTab(){
       }).join("") + "</ol></div>";
   });
   html += "</div>";
+
+  html += '<div class="card"><h2>Ubah Password Saya</h2>' +
+    '<p class="small muted">Username guru saat ini: <b>' + esc(state.auth.guru.username) + '</b>. Password baru tersimpan di perangkat ini dan ikut terbawa saat admin mengunduh file ujian.</p>' +
+    '<label class="field"><span>Password lama</span><input type="password" id="up-old" autocomplete="current-password"></label>' +
+    '<div class="grid2">' +
+      '<label class="field"><span>Password baru (minimal 4 karakter)</span><input type="password" id="up-new" autocomplete="new-password"></label>' +
+      '<label class="field"><span>Konfirmasi password baru</span><input type="password" id="up-conf" autocomplete="new-password"></label>' +
+    '</div>' +
+    '<div class="row"><button class="btn" onclick="saveMyPassword()">Simpan Password Baru</button></div></div>';
   setHTML(html);
   if(pendingQImport) renderQCSVPreview();
+}
+function saveMyPassword(){
+  var oldP = document.getElementById("up-old").value;
+  var newP = document.getElementById("up-new").value;
+  var confP = document.getElementById("up-conf").value;
+  if(oldP !== state.auth.guru.password){ toast("Password lama salah."); return; }
+  var err = validateNewPassword(newP, confP);
+  if(err){ toast(err); return; }
+  state.auth.guru.password = newP;
+  saveState(); toast("Password Anda berhasil diganti."); renderSoalTab();
 }
 function onLogoUpload(input){
   var f = input.files && input.files[0];
@@ -893,7 +1026,7 @@ function askDeleteQuestion(id){
 
 /* ---------- Export / Import / Unduh file ujian ---------- */
 function bankJSON(){
-  return JSON.stringify({ aplikasi:"aplikasi-ujian-online", versi:1, settings:state.settings, questions:state.questions, accounts:state.accounts }, null, 2);
+  return JSON.stringify({ aplikasi:"aplikasi-ujian-online", versi:1, settings:state.settings, questions:state.questions, accounts:state.accounts, auth:state.auth }, null, 2);
 }
 function exportBank(){
   downloadFile("bank-soal.json", bankJSON(), "application/json");
@@ -906,8 +1039,10 @@ function importBank(input){
     try{
       var data = JSON.parse(reader.result);
       var keepAccounts = state.accounts;
+      var keepAuth = state.auth;
       state = normalizeState(data);
       if(!Array.isArray(data.accounts)) state.accounts = keepAccounts;
+      if(!data.auth) state.auth = keepAuth;
       editingId = null; pendingImage = null;
       saveState(); renderSoalTab();
       toast("Import berhasil: " + state.questions.length + " soal, " + state.accounts.length + " akun siswa.");
@@ -936,7 +1071,7 @@ function renderAccounts(){
   var html = adminTabsHTML();
   html += '<div class="card"><h2>Kelola Akun Siswa</h2>' +
     '<p class="small muted">Akun dipakai siswa untuk masuk ujian. Akun tersimpan di perangkat ini dan ikut terbawa saat Export Bank Soal serta saat <b>Unduh File Ujian (index.html)</b>.</p>' +
-    '<div class="alert warn small" style="margin:10px 0">Catatan: Mode Admin terbuka tanpa kata sandi. Daftar akun lengkap (terutama semua kata sandi) sebaiknya <b>tidak dibagikan ke siswa</b> — berikan hanya username dan kata sandi masing-masing siswa.</div>' +
+    '<div class="alert warn small" style="margin:10px 0">Catatan: Mode Admin dilindungi halaman login. Daftar akun lengkap (terutama semua kata sandi) sebaiknya <b>tidak dibagikan ke siswa</b> — berikan hanya username dan kata sandi masing-masing siswa.</div>' +
     '<div class="row">' +
       '<label class="btn filebtn">Upload Data Siswa (CSV)<input type="file" accept=".csv,text/csv" onchange="onAccountCSV(this)"></label>' +
       '<button class="btn ghost" onclick="downloadTemplateCSV()">Unduh Template CSV</button>' +
