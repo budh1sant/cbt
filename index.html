@@ -1,0 +1,1332 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Aplikasi Ujian Online — Guru &amp; Siswa</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+    <style>
+      :root{
+        --bg:#eef3f0; --surface:#ffffff; --surface2:#f4f8f5; --ink:#15211b; --muted:#5a6d62;
+        --border:#d3ded6; --primary:#0b6e4f; --primary-hover:#095c42; --primary-soft:#e2f1e9;
+        --accent:#b45309; --accent-soft:#fdf0dd; --danger:#b3261e; --danger-soft:#fbe9e7;
+        --ok:#177245; --ok-soft:#e3f3e8; --radius:14px;
+        --shadow:0 1px 2px rgba(16,40,28,.06),0 8px 24px rgba(16,40,28,.06);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0d130f; --surface:#16211a; --surface2:#1b291f; --ink:#e7f0e9; --muted:#9db4a5;
+          --border:#2b3d31; --primary:#12805c; --primary-hover:#159a6e; --primary-soft:#173528;
+          --accent:#e09a3c; --accent-soft:#3a2c14; --danger:#e0655c; --danger-soft:#3c1d1a;
+          --ok:#4cc07f; --ok-soft:#17351f;
+          --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+        }
+      }
+      *{box-sizing:border-box}
+      html{-webkit-text-size-adjust:100%}
+      body{margin:0;background:var(--bg);color:var(--ink);
+        font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+        font-size:16px;line-height:1.55}
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.75rem}
+      input[type="checkbox"],input[type="radio"]{width:1.25rem;height:1.25rem;accent-color:var(--primary)}
+      .wrap{max-width:980px;margin:0 auto;padding:20px 16px 56px}
+      h1{font-size:1.7rem;line-height:1.25;margin:.2em 0 .35em;letter-spacing:-.01em}
+      h2{font-size:1.25rem;margin:.2em 0 .5em}
+      h3{font-size:1.05rem;margin:.2em 0 .4em}
+      p{margin:.4em 0}
+      .muted{color:var(--muted)} .small{font-size:.88rem}
+      .schoolname{font-size:1.05rem;font-weight:700;color:var(--primary);margin:.15em 0 .35em}
+      .credit{text-align:center;color:var(--muted);font-size:.88rem;margin-top:34px}
+      .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+        box-shadow:var(--shadow);padding:20px;margin:16px 0}
+      .card.flat{box-shadow:none}
+      .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+      .row.between{justify-content:space-between}
+      .grow{flex:1 1 auto} .spacer{height:8px}
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+        border:1px solid var(--primary);background:var(--primary);color:#fff;
+        padding:9px 18px;border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer;
+        text-decoration:none;line-height:1.2;text-align:center}
+      .btn:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+      .btn.ghost{background:transparent;color:var(--primary);border-color:var(--border)}
+      .btn.ghost:hover{background:var(--primary-soft);border-color:var(--primary)}
+      .btn.danger{background:var(--danger);border-color:var(--danger)}
+      .btn.danger:hover{filter:brightness(1.08)}
+      .btn.warn{background:var(--accent);border-color:var(--accent)}
+      .btn.sm{min-height:2.25rem;padding:6px 12px;font-size:.9rem;border-radius:8px}
+      .btn:disabled{opacity:.45;cursor:not-allowed}
+      .btn.block{width:100%}
+      label.field{display:block;margin:12px 0}
+      label.field>span{display:block;font-weight:600;margin-bottom:6px;font-size:.95rem}
+      input[type="text"],input[type="password"],input[type="number"],textarea,select{
+        width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;
+        background:var(--surface);color:var(--ink);font:inherit;font-size:1rem}
+      textarea{resize:vertical;min-height:5.5rem}
+      input:focus,textarea:focus,select:focus{outline:2px solid var(--primary);outline-offset:1px;border-color:var(--primary)}
+      .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media (max-width:640px){.grid2{grid-template-columns:1fr}}
+      /* Role picker */
+      .roles{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+      @media (max-width:640px){.roles{grid-template-columns:1fr}}
+      .role{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);
+        border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;cursor:pointer;color:var(--ink)}
+      .role:hover{border-color:var(--primary)}
+      .role .rt{font-size:1.3rem;font-weight:700;margin-bottom:4px}
+      .role .rd{color:var(--muted)}
+      /* Tabs */
+      .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+      .tabs button{border:1px solid var(--border);background:var(--surface);color:var(--ink);
+        border-radius:999px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer;min-height:2.75rem}
+      .tabs button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+      /* Toggle switch */
+      .switch{display:flex;gap:12px;align-items:center;cursor:pointer;padding:8px 0}
+      .switch input{position:absolute;opacity:0;width:0;height:0}
+      .switch .track{flex:0 0 auto;width:52px;height:30px;border-radius:999px;background:var(--border);position:relative;transition:background .15s}
+      .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+      .switch input:checked + .track{background:var(--primary)}
+      .switch input:checked + .track::after{left:25px}
+      .switch input:focus-visible + .track{outline:2px solid var(--primary);outline-offset:2px}
+      /* Question list */
+      .qitem{border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:10px 0;background:var(--surface2)}
+      .qitem .qtext{font-weight:600}
+      .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700;vertical-align:middle}
+      .badge.ok{background:var(--ok-soft);color:var(--ok)}
+      .badge.warn{background:var(--accent-soft);color:var(--accent)}
+      .badge.err{background:var(--danger-soft);color:var(--danger)}
+      .badge.info{background:var(--primary-soft);color:var(--primary)}
+      .qimg{max-width:100%;height:auto;border:1px solid var(--border);border-radius:10px;background:#fff;margin:10px 0}
+      .qimg.sm{max-width:260px}
+      .previewbox{border:1px dashed var(--border);border-radius:10px;padding:12px 14px;background:var(--surface2);min-height:3rem}
+      /* Exam */
+      .examhead{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);
+        margin:-20px -16px 0;padding:12px 16px}
+      .timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.15rem;
+        background:var(--primary-soft);color:var(--primary);border-radius:10px;padding:6px 14px;white-space:nowrap}
+      .timer.low{background:var(--danger-soft);color:var(--danger)}
+      .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--surface);
+        border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;margin:9px 0;cursor:pointer;
+        font:inherit;color:var(--ink);min-height:3.4rem}
+      .opt:hover{border-color:var(--primary)}
+      .opt.sel{border-color:var(--primary);background:var(--primary-soft)}
+      .opt .letter{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border);
+        display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--surface)}
+      .opt.sel .letter{background:var(--primary);color:#fff;border-color:var(--primary)}
+      .opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+      .opt.correct .letter{background:var(--ok);color:#fff;border-color:var(--ok)}
+      .opt.wrong{border-color:var(--danger);background:var(--danger-soft)}
+      .opt.wrong .letter{background:var(--danger);color:#fff;border-color:var(--danger)}
+      .navgrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+      .navgrid button{width:46px;height:46px;min-height:46px;border-radius:10px;border:1.5px solid var(--border);
+        background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;position:relative}
+      .navgrid button.done{background:var(--primary);border-color:var(--primary);color:#fff}
+      .navgrid button.cur{outline:3px solid var(--accent);outline-offset:1px}
+      .navgrid button .dot{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+      .navgrid button.done .dot{background:#ffd9a8}
+      .progressbar{height:8px;border-radius:99px;background:var(--border);overflow:hidden;margin-top:10px}
+      .progressbar>i{display:block;height:100%;background:var(--primary)}
+      /* Tables */
+      .tblwrap{overflow-x:auto}
+      table{border-collapse:collapse;width:100%;font-size:.95rem}
+      th,td{border-bottom:1px solid var(--border);padding:9px 10px;text-align:left;vertical-align:top}
+      th{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+      td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+      @media (max-width:640px){
+        table,thead,tbody,tr,td{display:block}
+        thead{display:none}
+        tr{border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:8px 6px;background:var(--surface2)}
+        td{border-bottom:none;padding:4px 10px}
+        td::before{content:attr(data-l);display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+        td.num{text-align:left}
+      }
+      .alert{border-radius:12px;padding:14px 16px;margin:14px 0;border:1px solid}
+      .alert.err{background:var(--danger-soft);border-color:var(--danger);color:var(--ink)}
+      .alert.info{background:var(--primary-soft);border-color:var(--primary);color:var(--ink)}
+      .alert.warn{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+      .scorebig{font-size:3.2rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+      .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;
+        background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;font-weight:600;
+        pointer-events:none;transition:all .25s;z-index:99;max-width:92vw;text-align:center}
+      .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+      .modal{position:fixed;inset:0;background:rgba(8,16,12,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+      .modal .box{background:var(--surface);border-radius:var(--radius);padding:22px;max-width:440px;width:100%;box-shadow:var(--shadow)}
+      .hidden{display:none!important}
+      .filebtn{position:relative;overflow:hidden}
+      .filebtn input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+      .kbd{background:var(--surface2);border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
+      code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+      .reviewitem{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--surface2)}
+      hr.sep{border:none;border-top:1px solid var(--border);margin:18px 0}
+    </style>
+  </head>
+  <body>
+    <main class="wrap" id="app" aria-live="polite"></main>
+    <div class="toast" id="toast" role="status"></div>
+    <div id="modal-root"></div>
+
+    <script id="state-embed" type="application/json">
+{
+  "settings": {
+    "title": "Ujian Contoh — Informatika SMK",
+    "duration": 30,
+    "kkm": 70,
+    "shuffleQ": false,
+    "shuffleOpt": false,
+    "school": ""
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Alamat IP 192.168.10.25 termasuk kelas alamat IP …",
+      "options": [
+        "Kelas A",
+        "Kelas B",
+        "Kelas C",
+        "Kelas D"
+      ],
+      "answer": 2,
+      "image": null,
+      "explanation": "Oktet pertama 192 berada pada rentang 192–223, yaitu alamat IP kelas C."
+    },
+    {
+      "id": "q2",
+      "text": "Subnet mask default untuk alamat IP kelas C adalah …",
+      "options": [
+        "255.0.0.0",
+        "255.255.0.0",
+        "255.255.255.0",
+        "255.255.255.255"
+      ],
+      "answer": 2,
+      "image": null,
+      "explanation": "Kelas C memakai 24 bit network dan 8 bit host, sehingga subnet mask-nya 255.255.255.0."
+    },
+    {
+      "id": "q3",
+      "text": "Perhatikan gambar topologi jaringan berikut. Topologi jaringan apakah yang ditunjukkan gambar tersebut?",
+      "options": [
+        "Bus",
+        "Star",
+        "Ring",
+        "Mesh"
+      ],
+      "answer": 1,
+      "image": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='220' viewBox='0 0 320 220'><rect width='320' height='220' fill='%23ffffff'/><g stroke='%230b6e4f' stroke-width='2'><line x1='160' y1='110' x2='52' y2='37'/><line x1='160' y1='110' x2='268' y2='37'/><line x1='160' y1='110' x2='52' y2='183'/><line x1='160' y1='110' x2='268' y2='183'/></g><g fill='%23e2f1e9' stroke='%230b6e4f' stroke-width='2'><rect x='28' y='20' width='48' height='34' rx='3'/><rect x='244' y='20' width='48' height='34' rx='3'/><rect x='28' y='166' width='48' height='34' rx='3'/><rect x='244' y='166' width='48' height='34' rx='3'/></g><g stroke='%230b6e4f' stroke-width='2'><line x1='52' y1='54' x2='52' y2='62'/><line x1='42' y1='62' x2='62' y2='62'/><line x1='268' y1='54' x2='268' y2='62'/><line x1='258' y1='62' x2='278' y2='62'/><line x1='52' y1='200' x2='52' y2='208'/><line x1='42' y1='208' x2='62' y2='208'/><line x1='268' y1='200' x2='268' y2='208'/><line x1='258' y1='208' x2='278' y2='208'/></g><rect x='116' y='92' width='88' height='36' rx='6' fill='%230b6e4f'/><text x='160' y='116' font-family='sans-serif' font-size='15' font-weight='bold' fill='%23ffffff' text-anchor='middle'>Switch</text></svg>",
+      "explanation": "Semua komputer terhubung ke satu perangkat pusat (switch), itulah ciri topologi star."
+    },
+    {
+      "id": "q4",
+      "text": "Lapisan model OSI yang bertugas mengirimkan data antar perangkat dalam bentuk bit melalui media transmisi adalah …",
+      "options": [
+        "Application",
+        "Transport",
+        "Network",
+        "Physical"
+      ],
+      "answer": 3,
+      "image": null,
+      "explanation": "Lapisan Physical menangani pengiriman bit melalui kabel atau gelombang radio."
+    },
+    {
+      "id": "q5",
+      "text": "Perangkat keras komputer yang berfungsi sebagai otak dan pengolah utama semua instruksi program adalah …",
+      "options": [
+        "RAM",
+        "CPU (Prosesor)",
+        "Hard disk",
+        "VGA"
+      ],
+      "answer": 1,
+      "image": null,
+      "explanation": "CPU (Central Processing Unit) mengolah semua instruksi dan data pada komputer."
+    },
+    {
+      "id": "q6",
+      "text": "Berikut ini yang merupakan contoh sistem operasi berbasis open source adalah …",
+      "options": [
+        "Windows 11",
+        "macOS",
+        "Linux",
+        "iOS"
+      ],
+      "answer": 2,
+      "image": null,
+      "explanation": "Linux bersifat open source, kode sumbernya bebas digunakan dan dimodifikasi."
+    },
+    {
+      "id": "q7",
+      "text": "Tipe data yang tepat untuk menyimpan nilai benar atau salah (true/false) adalah …",
+      "options": [
+        "Integer",
+        "String",
+        "Boolean",
+        "Float"
+      ],
+      "answer": 2,
+      "image": null,
+      "explanation": "Tipe data Boolean hanya menyimpan dua nilai: true (benar) atau false (salah)."
+    },
+    {
+      "id": "q8",
+      "text": "Dalam pemrograman, struktur kontrol yang digunakan untuk memilih satu jalur eksekusi berdasarkan kondisi tertentu adalah …",
+      "options": [
+        "Perulangan",
+        "Percabangan",
+        "Fungsi",
+        "Array"
+      ],
+      "answer": 1,
+      "image": null,
+      "explanation": "Percabangan (misalnya if–else) memilih jalur program berdasarkan hasil evaluasi kondisi."
+    },
+    {
+      "id": "q9",
+      "text": "Serangan yang mengelabui pengguna agar menyerahkan data rahasia melalui email atau situs palsu yang menyerupai aslinya disebut …",
+      "options": [
+        "Virus",
+        "Phishing",
+        "DDoS",
+        "Sniffing"
+      ],
+      "answer": 1,
+      "image": null,
+      "explanation": "Phishing memancing korban lewat email atau pesan palsu agar menyerahkan username, password, atau data lainnya."
+    },
+    {
+      "id": "q10",
+      "text": "Perhatikan gambar segitiga siku-siku berikut. Panjang sisi miring (hipotenusa) segitiga tersebut adalah …",
+      "options": [
+        "5 cm",
+        "6 cm",
+        "7 cm",
+        "$\\sqrt{7}$ cm"
+      ],
+      "answer": 0,
+      "image": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='170' viewBox='0 0 220 170'><rect width='220' height='170' fill='%23ffffff'/><polygon points='40,20 40,140 180,140' fill='%23e2f1e9' stroke='%230b6e4f' stroke-width='3'/><polyline points='40,122 58,122 58,140' fill='none' stroke='%230b6e4f' stroke-width='2'/><text x='2' y='85' font-family='sans-serif' font-size='15' fill='%2315201b'>3 cm</text><text x='95' y='162' font-family='sans-serif' font-size='15' fill='%2315201b'>4 cm</text><text x='122' y='78' font-family='sans-serif' font-size='17' font-weight='bold' fill='%23b3261e'>?</text></svg>",
+      "explanation": "Teorema Pythagoras: sisi miring $= \\sqrt{3^2 + 4^2} = \\sqrt{25} = 5$ cm."
+    }
+  ],
+  "accounts": [
+    {
+      "username": "siswa01",
+      "password": "siswa01",
+      "nama": "Andi Pratama",
+      "kelas": "XII RPL 1"
+    },
+    {
+      "username": "siswa02",
+      "password": "siswa02",
+      "nama": "Siti Rahma",
+      "kelas": "XII RPL 1"
+    },
+    {
+      "username": "siswa03",
+      "password": "siswa03",
+      "nama": "Budi Santoso",
+      "kelas": "XII TKJ 2"
+    }
+  ]
+}
+</script>
+
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script>
+"use strict";
+/* ================= State ================= */
+var LS_KEY = "aplikasiUjianOnline.v1";
+var state = null;
+
+function defaultState(){
+  return { settings:{ title:"Ujian Tanpa Judul", duration:30, kkm:70, shuffleQ:false, shuffleOpt:false, school:"" }, questions:[], accounts:[] };
+}
+function normalizeState(s){
+  if(!s || typeof s !== "object") return defaultState();
+  var d = defaultState();
+  if(s.settings){
+    d.settings.title = String(s.settings.title || d.settings.title);
+    d.settings.school = String(s.settings.school || "");
+    d.settings.duration = Math.max(1, parseInt(s.settings.duration,10) || 30);
+    d.settings.kkm = Math.min(100, Math.max(0, parseInt(s.settings.kkm,10) || 0));
+    d.settings.shuffleQ = !!s.settings.shuffleQ;
+    d.settings.shuffleOpt = !!s.settings.shuffleOpt;
+  }
+  if(Array.isArray(s.questions)){
+    d.questions = s.questions.filter(function(q){ return q && typeof q.text === "string" && Array.isArray(q.options); }).map(function(q,i){
+      var opts = q.options.slice(0,4).map(function(o){ return String(o == null ? "" : o); });
+      while(opts.length < 4) opts.push("");
+      var ans = parseInt(q.answer,10); if(isNaN(ans) || ans < 0 || ans > 3) ans = 0;
+      return { id: q.id || ("q" + (i+1) + "_" + Math.random().toString(36).slice(2,7)), text:q.text, options:opts, answer:ans,
+               image:(typeof q.image === "string" && q.image) ? q.image : null,
+               explanation:(typeof q.explanation === "string") ? q.explanation : "" };
+    });
+  }
+  if(Array.isArray(s.accounts)){
+    d.accounts = s.accounts.filter(function(a){ return a && a.username; }).map(function(a){
+      return { username:String(a.username), password:String(a.password == null ? "" : a.password), nama:String(a.nama || ""), kelas:String(a.kelas || "") };
+    });
+  }
+  return d;
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){ state = normalizeState(JSON.parse(raw)); return; }
+  }catch(e){}
+  try{ state = normalizeState(JSON.parse(document.getElementById("state-embed").textContent)); }
+  catch(e){ state = defaultState(); }
+}
+function saveState(silent){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  catch(e){ if(!silent) toast("Penyimpanan browser penuh — perubahan mungkin tidak tersimpan. Kecilkan ukuran gambar soal."); }
+}
+
+/* ================= Utils ================= */
+var app = document.getElementById("app");
+var LETTERS = ["A","B","C","D"];
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+function renderMathIn(el){
+  if(!el || typeof window.renderMathInElement !== "function") return;
+  try{
+    window.renderMathInElement(el, { delimiters:[
+      { left:"$$", right:"$$", display:true },
+      { left:"$", right:"$", display:false },
+      { left:"\\[", right:"\\]", display:true },
+      { left:"\\(", right:"\\)", display:false }
+    ], throwOnError:false });
+  }catch(e){}
+}
+function setHTML(html){ app.innerHTML = html; window.scrollTo(0,0); renderMathIn(app); }
+function shuffleArr(a){
+  var arr = a.slice();
+  for(var i = arr.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+  return arr;
+}
+function fmtTime(sec){
+  sec = Math.max(0, Math.floor(sec));
+  var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+  function p(n){ return (n<10?"0":"") + n; }
+  return (h > 0 ? h + ":" + p(m) : m) + ":" + p(s);
+}
+function fmtDur(sec){
+  if(sec < 60) return sec + " detik";
+  var m = Math.floor(sec/60), s = sec%60;
+  return m + " menit" + (s ? " " + s + " detik" : "");
+}
+function fmtDate(iso){
+  try{
+    var d = new Date(iso);
+    return d.toLocaleDateString("id-ID", { day:"numeric", month:"short", year:"numeric" }) + " " +
+           d.toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" });
+  }catch(e){ return iso || "-"; }
+}
+function examCode(){
+  var src = state.settings.title + "|" + state.questions.length + "|" + state.questions.map(function(q){ return q.id; }).join(",");
+  var h = 0; for(var i = 0; i < src.length; i++){ h = ((h << 5) - h + src.charCodeAt(i)) | 0; }
+  return "UJ-" + Math.abs(h).toString(36).toUpperCase().slice(0,5).padStart(5,"0");
+}
+function downloadFile(name, content, mime){
+  var blob = new Blob([content], { type: mime || "application/octet-stream" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+}
+function showModal(html){
+  document.getElementById("modal-root").innerHTML = '<div class="modal" role="dialog" aria-modal="true"><div class="box">' + html + "</div></div>";
+}
+function closeModal(){ document.getElementById("modal-root").innerHTML = ""; }
+function confirmModal(title, msg, okLabel, onOk){
+  window._confirmCb = onOk;
+  showModal("<h3>" + esc(title) + "</h3><p>" + esc(msg) + '</p><div class="row" style="margin-top:16px;justify-content:flex-end">' +
+    '<button class="btn ghost" onclick="closeModal()">Batal</button>' +
+    '<button class="btn danger" onclick="closeModal();window._confirmCb&&window._confirmCb()">' + esc(okLabel) + "</button></div>");
+}
+function creditHTML(){ return '<p class="credit">Dibuat oleh @budhisant2026</p>'; }
+function schoolName(){ return (state.settings.school || "").trim(); }
+function schoolLineHTML(){ var sn = schoolName(); return sn ? '<p class="schoolname">' + esc(sn) + "</p>" : ""; }
+
+/* ================= Layar Awal ================= */
+function renderHome(){
+  stopTimer();
+  setHTML(
+    "<h1>Aplikasi Ujian Online — Guru &amp; Siswa</h1>" + schoolLineHTML() +
+    "<p class='muted'>Pilih mode untuk memulai. Guru menyiapkan soal, akun siswa, dan rekap nilai; siswa masuk dengan akun yang diberikan guru lalu mengerjakan ujian.</p>" +
+    '<div class="roles">' +
+      '<button class="role" onclick="renderTeacher(\'soal\')"><div class="rt">Mode Guru</div><div class="rd">Buat &amp; edit soal (gambar + rumus matematika), atur ujian, kelola akun siswa, dan unduh rekap nilai.</div></button>' +
+      '<button class="role" onclick="enterStudent()"><div class="rt">Mode Siswa</div><div class="rd">Masuk dengan username &amp; password dari guru, kerjakan ujian, dan lihat hasil serta pembahasan.</div></button>' +
+    "</div>" +
+    '<div class="card flat"><h3>' + esc(state.settings.title) + '</h3>' +
+    '<p class="muted" style="margin:0">' + state.questions.length + " soal &bull; Durasi " + state.settings.duration + " menit &bull; KKM " + state.settings.kkm + "% &bull; Kode ujian " + esc(examCode()) + "</p></div>" +
+    creditHTML()
+  );
+}
+
+/* ================= Mode Guru ================= */
+var teacherTab = "soal";
+var editingId = null;      // id soal yang sedang diedit; "baru" = tambah soal
+var pendingImage = null;   // gambar pada form editor (data URL / null)
+var editingAccount = null; // username akun yang sedang diedit
+
+function teacherTabsHTML(){
+  function tab(id, label){ return '<button class="' + (teacherTab === id ? "on" : "") + '" onclick="renderTeacher(\'' + id + '\')">' + label + "</button>"; }
+  return '<div class="row between"><button class="btn ghost sm" onclick="renderHome()">&larr; Kembali</button>' +
+    '<span class="badge info">Mode Guru</span></div>' +
+    '<div class="tabs">' + tab("soal","Soal & Pengaturan") + tab("akun","Kelola Akun Siswa") + tab("rekap","Rekap Nilai") + "</div>";
+}
+function renderTeacher(tab){
+  teacherTab = tab || teacherTab;
+  if(teacherTab === "akun") return renderAccounts();
+  if(teacherTab === "rekap") return renderRekap();
+  return renderSoalTab();
+}
+
+/* ---------- Tab Soal & Pengaturan ---------- */
+function renderSoalTab(){
+  var s = state.settings;
+  var html = teacherTabsHTML();
+  html += '<div class="card"><h2>Pengaturan Ujian</h2>' +
+    '<label class="field"><span>Judul ujian</span><input type="text" id="set-title" value="' + esc(s.title) + '"></label>' +
+    '<label class="field"><span>Nama Sekolah (opsional — bila diisi, tampil di layar siswa, hasil, dan rekap nilai)</span><input type="text" id="set-school" value="' + esc(s.school || "") + '" placeholder="cth. SMK Negeri 1 …"></label>' +
+    '<div class="grid2">' +
+      '<label class="field"><span>Durasi (menit)</span><input type="number" id="set-duration" min="1" max="600" value="' + s.duration + '"></label>' +
+      '<label class="field"><span>KKM — nilai minimum lulus (%)</span><input type="number" id="set-kkm" min="0" max="100" value="' + s.kkm + '"></label>' +
+    "</div>" +
+    '<label class="switch"><input type="checkbox" id="set-shufq" ' + (s.shuffleQ ? "checked" : "") + '><span class="track"></span><span>Acak urutan soal untuk tiap siswa</span></label>' +
+    '<label class="switch"><input type="checkbox" id="set-shufo" ' + (s.shuffleOpt ? "checked" : "") + '><span class="track"></span><span>Acak urutan pilihan jawaban</span></label>' +
+    '<div class="row" style="margin-top:12px"><button class="btn" onclick="saveSettings()">Simpan Pengaturan</button></div>' +
+    '<hr class="sep">' +
+    '<h3>Bagikan Ujian ke Siswa</h3>' +
+    '<p class="small muted">Tombol di bawah mengunduh satu file <span class="kbd">index.html</span> yang sudah berisi soal, pengaturan, dan akun siswa saat ini. Upload file itu ke GitHub Pages (atau hosting statis lain), lalu bagikan alamatnya ke siswa — file statis ringan, bisa dibuka banyak siswa bersamaan.</p>' +
+    '<div class="row">' +
+      '<button class="btn" onclick="downloadExamFile()">Unduh File Ujian (index.html)</button>' +
+      '<button class="btn ghost" onclick="exportBank()">Export Bank Soal (JSON)</button>' +
+      '<label class="btn ghost filebtn">Import Bank Soal (JSON)<input type="file" accept=".json,application/json" onchange="importBank(this)"></label>' +
+    "</div></div>";
+
+  html += '<div class="card"><div class="row between"><h2 style="margin:0">Bank Soal (' + state.questions.length + ' soal)</h2>' +
+    '<button class="btn" onclick="openQuestionForm(null)">+ Tambah Soal</button></div>' +
+    '<p class="small muted">Rumus matematika: tulis dengan LaTeX, misalnya <code>$x^2 + 3x$</code> di dalam kalimat atau <code>$$\\frac{a}{b}$$</code> untuk rumus besar di baris sendiri. Berlaku juga di pilihan jawaban dan penjelasan.</p>' +
+    '<div class="row">' +
+      '<label class="btn ghost filebtn">Upload Soal (CSV)<input type="file" accept=".csv,text/csv" onchange="onQuestionCSV(this)"></label>' +
+      '<button class="btn ghost" onclick="downloadTemplateSoalCSV()">Unduh Template Soal (CSV)</button>' +
+      '<button class="btn ghost" onclick="downloadBankCSV()">Unduh Bank Soal (CSV)</button>' +
+    "</div>" +
+    '<p class="small muted">Format CSV soal: header <code>no,soal,a,b,c,d,kunci,gambar</code> (urutan kolom bebas). Kolom <code>gambar</code> boleh dikosongkan, atau diisi URL gambar yang sudah di-host. File Excel bisa disimpan sebagai CSV lewat <i>Save As → CSV UTF-8</i> lalu di-upload di sini; teks panjang yang mengandung koma harus berada dalam tanda kutip (Excel menanganinya otomatis saat Save As CSV).</p>' +
+    '<div id="soal-csv-preview"></div>';
+
+  if(editingId !== null) html += questionFormHTML();
+
+  if(state.questions.length === 0){
+    html += '<div class="alert warn">Bank soal masih kosong. Tambahkan soal pertama dengan tombol <b>+ Tambah Soal</b> di atas.</div>';
+  }
+  state.questions.forEach(function(q, i){
+    html += '<div class="qitem"><div class="row between"><span class="badge info">Soal ' + (i + 1) + "</span>" +
+      '<span class="row" style="gap:6px"><button class="btn ghost sm" onclick="openQuestionForm(\'' + q.id + '\')">Edit</button>' +
+      '<button class="btn danger sm" onclick="askDeleteQuestion(\'' + q.id + '\')">Hapus</button></span></div>' +
+      '<p class="qtext" style="margin:8px 0 4px">' + esc(q.text) + "</p>" +
+      (q.image ? '<img class="qimg sm" src="' + q.image + '" alt="Gambar soal ' + (i + 1) + '">' : "") +
+      '<ol style="margin:6px 0 2px;padding-left:22px">' + q.options.map(function(o, oi){
+        return "<li" + (oi === q.answer ? ' style="font-weight:700"' : "") + ">" + esc(o) + (oi === q.answer ? ' <span class="badge ok">Kunci ' + LETTERS[oi] + "</span>" : "") + "</li>";
+      }).join("") + "</ol></div>";
+  });
+  html += "</div>";
+  setHTML(html);
+  if(pendingQImport) renderQCSVPreview();
+}
+function saveSettings(){
+  var t = document.getElementById("set-title").value.trim();
+  var d = parseInt(document.getElementById("set-duration").value, 10);
+  var k = parseInt(document.getElementById("set-kkm").value, 10);
+  if(!t){ toast("Judul ujian tidak boleh kosong."); return; }
+  if(isNaN(d) || d < 1){ toast("Durasi harus minimal 1 menit."); return; }
+  if(isNaN(k) || k < 0 || k > 100){ toast("KKM harus antara 0–100."); return; }
+  state.settings.title = t; state.settings.duration = d; state.settings.kkm = k;
+  state.settings.school = document.getElementById("set-school").value.trim();
+  state.settings.shuffleQ = document.getElementById("set-shufq").checked;
+  state.settings.shuffleOpt = document.getElementById("set-shufo").checked;
+  saveState(); toast("Pengaturan tersimpan."); renderSoalTab();
+}
+function questionFormHTML(){
+  var q = editingId === "baru" ? { text:"", options:["","","",""], answer:0, explanation:"" }
+                               : state.questions.find(function(x){ return x.id === editingId; });
+  if(!q) return "";
+  var opts = q.options.map(function(o, i){
+    return '<label class="field"><span>Pilihan ' + LETTERS[i] + (i === q.answer ? ' — kunci jawaban' : "") + '</span>' +
+      '<input type="text" id="qf-opt' + i + '" value="' + esc(o) + '" oninput="updateQPreview()"></label>';
+  }).join("");
+  return '<div class="card flat" style="border:1.5px solid var(--primary);margin:14px 0"><h3>' + (editingId === "baru" ? "Tambah Soal Baru" : "Edit Soal") + "</h3>" +
+    '<label class="field"><span>Teks soal (mendukung LaTeX $…$ dan $$…$$)</span>' +
+    '<textarea id="qf-text" oninput="updateQPreview()">' + esc(q.text) + "</textarea></label>" +
+    opts +
+    '<label class="field"><span>Kunci jawaban</span><select id="qf-answer">' +
+      LETTERS.map(function(L, i){ return '<option value="' + i + '"' + (i === q.answer ? " selected" : "") + ">Pilihan " + L + "</option>"; }).join("") +
+    "</select></label>" +
+    '<label class="field"><span>Penjelasan / pembahasan (opsional, tampil di layar hasil siswa)</span>' +
+    '<textarea id="qf-expl" style="min-height:3.5rem" oninput="updateQPreview()">' + esc(q.explanation || "") + "</textarea></label>" +
+    '<div class="field"><span style="display:block;font-weight:600;margin-bottom:6px;font-size:.95rem">Gambar soal (opsional)</span>' +
+      '<div class="row"><label class="btn ghost sm filebtn">Upload Gambar<input type="file" accept="image/*" onchange="onQuestionImage(this)"></label>' +
+      '<button type="button" class="btn danger sm ' + (pendingImage ? "" : "hidden") + '" id="qf-imgdel" onclick="removeQuestionImage()">Hapus Gambar</button></div>' +
+      '<div id="qf-imgwrap">' + (pendingImage ? '<img class="qimg sm" src="' + pendingImage + '" alt="Pratinjau gambar soal">' : "") + "</div>" +
+      '<p class="small muted">Gambar tersimpan di dalam file ujian (base64). Gunakan gambar yang tidak terlalu besar agar file tetap ringan.</p></div>' +
+    '<h3 style="margin-top:16px">Pratinjau</h3><div class="previewbox" id="qf-preview"></div>' +
+    '<div class="row" style="margin-top:16px"><button class="btn" onclick="saveQuestion()">Simpan Soal</button>' +
+    '<button class="btn ghost" onclick="closeQuestionForm()">Batal</button></div></div>';
+}
+function openQuestionForm(id){
+  editingId = id === null ? "baru" : id;
+  var q = id === null ? null : state.questions.find(function(x){ return x.id === id; });
+  pendingImage = q ? q.image : null;
+  renderSoalTab();
+  updateQPreview();
+  var el = document.getElementById("qf-text"); if(el) el.focus();
+}
+function closeQuestionForm(){ editingId = null; pendingImage = null; renderSoalTab(); }
+function updateQPreview(){
+  var pv = document.getElementById("qf-preview"); if(!pv) return;
+  var t = document.getElementById("qf-text").value;
+  var ans = parseInt(document.getElementById("qf-answer").value, 10);
+  var html = "<p style='margin-top:0'><b>" + esc(t || "(teks soal kosong)") + "</b></p>";
+  for(var i = 0; i < 4; i++){
+    var o = document.getElementById("qf-opt" + i).value;
+    html += "<p style='margin:2px 0'>" + LETTERS[i] + ". " + esc(o) + (i === ans ? ' <span class="badge ok">Kunci</span>' : "") + "</p>";
+  }
+  var ex = document.getElementById("qf-expl").value;
+  if(ex) html += "<p class='small muted' style='margin-bottom:0'>Penjelasan: " + esc(ex) + "</p>";
+  pv.innerHTML = html;
+  renderMathIn(pv);
+}
+function onQuestionImage(input){
+  var f = input.files && input.files[0]; if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var max = 1200, w = img.width, h = img.height;
+      if(w > max || h > max){ var r = Math.min(max / w, max / h); w = Math.round(w * r); h = Math.round(h * r); }
+      if(w === img.width && h === img.height && f.size <= 600000){ pendingImage = reader.result; }
+      else{
+        var c = document.createElement("canvas"); c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        pendingImage = c.toDataURL(f.type === "image/png" ? "image/png" : "image/jpeg", 0.85);
+      }
+      var wrap = document.getElementById("qf-imgwrap");
+      if(wrap) wrap.innerHTML = '<img class="qimg sm" src="' + pendingImage + '" alt="Pratinjau gambar soal">';
+      var del = document.getElementById("qf-imgdel"); if(del) del.classList.remove("hidden");
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+}
+function removeQuestionImage(){
+  pendingImage = null;
+  var wrap = document.getElementById("qf-imgwrap"); if(wrap) wrap.innerHTML = "";
+  var del = document.getElementById("qf-imgdel"); if(del) del.classList.add("hidden");
+}
+function saveQuestion(){
+  var text = document.getElementById("qf-text").value.trim();
+  var opts = [0,1,2,3].map(function(i){ return document.getElementById("qf-opt" + i).value.trim(); });
+  var ans = parseInt(document.getElementById("qf-answer").value, 10);
+  var expl = document.getElementById("qf-expl").value.trim();
+  if(!text){ toast("Teks soal tidak boleh kosong."); return; }
+  if(opts.some(function(o){ return !o; })){ toast("Keempat pilihan jawaban harus diisi."); return; }
+  if(editingId === "baru"){
+    state.questions.push({ id:"q" + Date.now().toString(36), text:text, options:opts, answer:ans, image:pendingImage, explanation:expl });
+    toast("Soal baru ditambahkan.");
+  }else{
+    var q = state.questions.find(function(x){ return x.id === editingId; });
+    if(q){ q.text = text; q.options = opts; q.answer = ans; q.image = pendingImage; q.explanation = expl; }
+    toast("Soal tersimpan.");
+  }
+  editingId = null; pendingImage = null;
+  saveState(); renderSoalTab();
+}
+function askDeleteQuestion(id){
+  var idx = state.questions.findIndex(function(x){ return x.id === id; });
+  confirmModal("Hapus soal?", "Soal nomor " + (idx + 1) + " akan dihapus dari bank soal. Tindakan ini tidak bisa dibatalkan.", "Hapus", function(){
+    state.questions = state.questions.filter(function(x){ return x.id !== id; });
+    if(editingId === id){ editingId = null; pendingImage = null; }
+    saveState(); renderSoalTab(); toast("Soal dihapus.");
+  });
+}
+
+/* ---------- Export / Import / Unduh file ujian ---------- */
+function bankJSON(){
+  return JSON.stringify({ aplikasi:"aplikasi-ujian-online", versi:1, settings:state.settings, questions:state.questions, accounts:state.accounts }, null, 2);
+}
+function exportBank(){
+  downloadFile("bank-soal.json", bankJSON(), "application/json");
+  toast("Bank soal diunduh.");
+}
+function importBank(input){
+  var f = input.files && input.files[0]; if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(reader.result);
+      var keepAccounts = state.accounts;
+      state = normalizeState(data);
+      if(!Array.isArray(data.accounts)) state.accounts = keepAccounts;
+      editingId = null; pendingImage = null;
+      saveState(); renderSoalTab();
+      toast("Import berhasil: " + state.questions.length + " soal, " + state.accounts.length + " akun siswa.");
+    }catch(e){ toast("File tidak valid — import dibatalkan."); }
+  };
+  reader.readAsText(f);
+  input.value = "";
+}
+function downloadExamFile(){
+  saveState(true);
+  var clone = document.documentElement.cloneNode(true);
+  var embed = clone.querySelector("#state-embed");
+  if(embed) embed.textContent = "\n" + JSON.stringify(state, null, 2).replace(/</g, "\\u003c") + "\n";
+  var appEl = clone.querySelector("#app"); if(appEl) appEl.innerHTML = "";
+  var toastEl = clone.querySelector("#toast"); if(toastEl){ toastEl.textContent = ""; toastEl.classList.remove("show"); }
+  var modalEl = clone.querySelector("#modal-root"); if(modalEl) modalEl.innerHTML = "";
+  var html = "<!DOCTYPE html>\n" + clone.outerHTML;
+  downloadFile("index.html", html, "text/html");
+  toast("File ujian diunduh. Upload sebagai index.html ke GitHub Pages.");
+}
+
+/* ---------- Tab Kelola Akun Siswa ---------- */
+var pendingImport = null; // hasil pratinjau CSV: [{username,password,nama,kelas,status,note}]
+
+function renderAccounts(){
+  var html = teacherTabsHTML();
+  html += '<div class="card"><h2>Kelola Akun Siswa</h2>' +
+    '<p class="small muted">Akun dipakai siswa untuk masuk ujian. Akun tersimpan di perangkat ini dan ikut terbawa saat Export Bank Soal serta saat <b>Unduh File Ujian (index.html)</b>.</p>' +
+    '<div class="alert warn small" style="margin:10px 0">Catatan: Mode Guru terbuka tanpa kata sandi. Daftar akun lengkap (terutama semua kata sandi) sebaiknya <b>tidak dibagikan ke siswa</b> — berikan hanya username dan kata sandi masing-masing siswa.</div>' +
+    '<div class="row">' +
+      '<label class="btn filebtn">Upload Data Siswa (CSV)<input type="file" accept=".csv,text/csv" onchange="onAccountCSV(this)"></label>' +
+      '<button class="btn ghost" onclick="downloadTemplateCSV()">Unduh Template CSV</button>' +
+      '<button class="btn ghost" onclick="downloadAccountsCSV()">Unduh Daftar Akun (CSV)</button>' +
+    "</div>" +
+    '<p class="small muted">Format CSV: baris pertama header <code>username,password,nama,kelas</code> (urutan kolom bebas). Password kosong akan diisi sama dengan username; username kosong akan dibuat otomatis dari nama. File Excel bisa disimpan sebagai CSV lewat <i>Save As → CSV UTF-8</i> lalu di-upload di sini.</p>' +
+    '<div id="csv-preview"></div>' +
+    '<hr class="sep">' +
+    "<h3>" + (editingAccount ? "Edit Akun" : "Tambah Akun") + "</h3>" +
+    '<div class="grid2">' +
+      '<label class="field"><span>Username</span><input type="text" id="af-user" autocomplete="off"></label>' +
+      '<label class="field"><span>Password</span><input type="text" id="af-pass" autocomplete="off"></label>' +
+      '<label class="field"><span>Nama siswa</span><input type="text" id="af-nama" autocomplete="off"></label>' +
+      '<label class="field"><span>Kelas</span><input type="text" id="af-kelas" autocomplete="off"></label>' +
+    "</div>" +
+    '<div class="row"><button class="btn" onclick="saveAccountForm()">' + (editingAccount ? "Simpan Perubahan" : "Tambah Akun") + "</button>" +
+    (editingAccount ? '<button class="btn ghost" onclick="cancelEditAccount()">Batal Edit</button>' : "") + "</div>" +
+    '<hr class="sep"><h3>Daftar Akun (' + state.accounts.length + ")</h3>";
+  if(state.accounts.length === 0){
+    html += '<div class="alert warn">Belum ada akun siswa. Tambahkan akun secara manual atau upload file CSV — tanpa akun, siswa tidak bisa masuk ujian.</div>';
+  }else{
+    html += '<div class="tblwrap"><table><thead><tr><th>Username</th><th>Password</th><th>Nama Siswa</th><th>Kelas</th><th>Aksi</th></tr></thead><tbody>' +
+      state.accounts.map(function(a){
+        return "<tr><td data-l='Username'>" + esc(a.username) + "</td><td data-l='Password'>" + esc(a.password) + "</td><td data-l='Nama'>" + esc(a.nama) + "</td><td data-l='Kelas'>" + esc(a.kelas) + "</td>" +
+          '<td data-l="Aksi"><span class="row" style="gap:6px"><button class="btn ghost sm" onclick="editAccount(\'' + esc(a.username).replace(/'/g, "\\'") + '\')">Edit</button>' +
+          '<button class="btn danger sm" onclick="askDeleteAccount(\'' + esc(a.username).replace(/'/g, "\\'") + '\')">Hapus</button></span></td></tr>';
+      }).join("") + "</tbody></table></div>";
+  }
+  html += "</div>";
+  setHTML(html);
+  if(pendingImport) renderCSVPreview();
+  if(editingAccount){
+    var a = state.accounts.find(function(x){ return x.username === editingAccount; });
+    if(a){
+      document.getElementById("af-user").value = a.username;
+      document.getElementById("af-pass").value = a.password;
+      document.getElementById("af-nama").value = a.nama;
+      document.getElementById("af-kelas").value = a.kelas;
+    }
+  }
+}
+function saveAccountForm(){
+  var user = document.getElementById("af-user").value.trim();
+  var pass = document.getElementById("af-pass").value.trim();
+  var nama = document.getElementById("af-nama").value.trim();
+  var kelas = document.getElementById("af-kelas").value.trim();
+  if(!user || !nama || !kelas){ toast("Username, nama siswa, dan kelas wajib diisi."); return; }
+  if(!pass) pass = user;
+  var dup = state.accounts.some(function(a){ return a.username.toLowerCase() === user.toLowerCase() && a.username !== editingAccount; });
+  if(dup){ toast("Username \"" + user + "\" sudah dipakai akun lain."); return; }
+  if(editingAccount){
+    var a = state.accounts.find(function(x){ return x.username === editingAccount; });
+    if(a){ a.username = user; a.password = pass; a.nama = nama; a.kelas = kelas; }
+    editingAccount = null; toast("Akun diperbarui.");
+  }else{
+    state.accounts.push({ username:user, password:pass, nama:nama, kelas:kelas });
+    toast("Akun ditambahkan.");
+  }
+  saveState(); renderAccounts();
+}
+function editAccount(username){
+  editingAccount = username; renderAccounts();
+  var el = document.getElementById("af-user"); if(el) el.focus();
+}
+function cancelEditAccount(){ editingAccount = null; renderAccounts(); }
+function askDeleteAccount(username){
+  var a = state.accounts.find(function(x){ return x.username === username; });
+  confirmModal("Hapus akun?", "Akun " + username + (a ? " (" + a.nama + ")" : "") + " akan dihapus. Siswa tersebut tidak bisa lagi masuk ujian.", "Hapus", function(){
+    state.accounts = state.accounts.filter(function(x){ return x.username !== username; });
+    if(editingAccount === username) editingAccount = null;
+    saveState(); renderAccounts(); toast("Akun dihapus.");
+  });
+}
+
+/* ----- CSV akun ----- */
+function parseCSV(text){
+  var rows = [], row = [], field = "", inQ = false, i, c;
+  text = String(text).replace(/^\uFEFF/, "");
+  for(i = 0; i < text.length; i++){
+    c = text[i];
+    if(inQ){
+      if(c === '"'){ if(text[i + 1] === '"'){ field += '"'; i++; } else inQ = false; }
+      else field += c;
+    }else if(c === '"'){ inQ = true; }
+    else if(c === ","){ row.push(field); field = ""; }
+    else if(c === "\n"){ row.push(field); rows.push(row); row = []; field = ""; }
+    else if(c !== "\r"){ field += c; }
+  }
+  row.push(field); rows.push(row);
+  return rows.filter(function(r){ return r.length > 1 || (r[0] && r[0].trim() !== ""); });
+}
+function csvCell(v){
+  v = String(v == null ? "" : v);
+  return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function genUsernameFromName(nama, taken){
+  var base = nama.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  if(!base) base = "siswa";
+  var u = base, n = 2;
+  while(taken.has(u)){ u = base + n; n++; }
+  return u;
+}
+function onAccountCSV(input){
+  var f = input.files && input.files[0]; if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var rows = parseCSV(reader.result);
+      if(rows.length < 1) throw new Error("kosong");
+      var header = rows[0].map(function(h){ return h.trim().toLowerCase(); });
+      var iu = header.indexOf("username"), ip = header.indexOf("password"), inama = header.indexOf("nama"), ik = header.indexOf("kelas");
+      if(inama === -1){ toast("Header CSV tidak ditemukan. Pastikan ada kolom: username, password, nama, kelas."); return; }
+      var taken = new Set(state.accounts.map(function(a){ return a.username.toLowerCase(); }));
+      pendingImport = [];
+      for(var r = 1; r < rows.length; r++){
+        var row = rows[r];
+        function cell(idx){ return idx === -1 ? "" : String(row[idx] == null ? "" : row[idx]).trim(); }
+        var nama = cell(inama), user = cell(iu), pass = cell(ip), kelas = cell(ik);
+        if(!nama){ pendingImport.push({ username:user, password:pass, nama:"", kelas:kelas, status:"skip", note:"Dilewati — nama kosong" }); continue; }
+        if(user && taken.has(user.toLowerCase())){
+          pendingImport.push({ username:user, password:pass, nama:nama, kelas:kelas, status:"skip", note:"Dilewati — username duplikat" }); continue;
+        }
+        var generated = false;
+        if(!user){ user = genUsernameFromName(nama, taken); generated = true; }
+        if(!pass) pass = user;
+        taken.add(user.toLowerCase());
+        pendingImport.push({ username:user, password:pass, nama:nama, kelas:kelas, status:"ok", note: generated ? "OK — username dibuat otomatis" : "OK" });
+      }
+      renderCSVPreview();
+      var okCount = pendingImport.filter(function(p){ return p.status === "ok"; }).length;
+      toast("Pratinjau siap: " + okCount + " akun akan ditambahkan.");
+    }catch(e){ toast("File CSV tidak bisa dibaca."); }
+  };
+  reader.readAsText(f);
+  input.value = "";
+}
+function renderCSVPreview(){
+  var wrap = document.getElementById("csv-preview"); if(!wrap || !pendingImport) return;
+  var okCount = pendingImport.filter(function(p){ return p.status === "ok"; }).length;
+  var html = '<hr class="sep"><h3>Pratinjau Upload CSV</h3>' +
+    "<p><b>" + okCount + "</b> dari " + pendingImport.length + " baris akan ditambahkan sebagai akun baru.</p>" +
+    '<div class="tblwrap"><table><thead><tr><th>Username</th><th>Password</th><th>Nama</th><th>Kelas</th><th>Status</th></tr></thead><tbody>' +
+    pendingImport.map(function(p){
+      return "<tr><td data-l='Username'>" + esc(p.username || "—") + "</td><td data-l='Password'>" + esc(p.password || "—") + "</td><td data-l='Nama'>" + esc(p.nama || "—") + "</td><td data-l='Kelas'>" + esc(p.kelas || "—") + "</td>" +
+        "<td data-l='Status'>" + (p.status === "ok" ? '<span class="badge ok">' + esc(p.note) + "</span>" : '<span class="badge warn">' + esc(p.note) + "</span>") + "</td></tr>";
+    }).join("") + "</tbody></table></div>" +
+    '<div class="row" style="margin-top:12px"><button class="btn" onclick="saveImportedAccounts()" ' + (okCount === 0 ? "disabled" : "") + ">Simpan Akun (" + okCount + ')</button>' +
+    '<button class="btn ghost" onclick="cancelImport()">Batal</button></div>';
+  wrap.innerHTML = html;
+}
+function saveImportedAccounts(){
+  if(!pendingImport) return;
+  var okRows = pendingImport.filter(function(p){ return p.status === "ok"; });
+  okRows.forEach(function(p){ state.accounts.push({ username:p.username, password:p.password, nama:p.nama, kelas:p.kelas }); });
+  pendingImport = null;
+  saveState(); renderAccounts();
+  toast(okRows.length + " akun siswa ditambahkan.");
+}
+function cancelImport(){
+  pendingImport = null;
+  var wrap = document.getElementById("csv-preview"); if(wrap) wrap.innerHTML = "";
+}
+function downloadTemplateCSV(){
+  var csv = "\uFEFFusername,password,nama,kelas\n" +
+    "siswa01,siswa01,Andi Pratama,XII RPL 1\n" +
+    "siswa02,siswa02,Siti Rahma,XII RPL 1\n" +
+    "siswa03,siswa03,Budi Santoso,XII TKJ 2\n";
+  downloadFile("template-data-siswa.csv", csv, "text/csv");
+}
+function downloadAccountsCSV(){
+  var lines = ["username,password,nama,kelas"];
+  state.accounts.forEach(function(a){ lines.push([a.username, a.password, a.nama, a.kelas].map(csvCell).join(",")); });
+  downloadFile("daftar-akun-siswa.csv", "\uFEFF" + lines.join("\n") + "\n", "text/csv");
+  toast("Daftar akun diunduh.");
+}
+
+/* ---------- Tab Rekap Nilai ---------- */
+var rekapRows = [];
+function rekapSchool(){
+  var sn = (state.settings.school || "").trim();
+  if(sn) return sn;
+  for(var i = 0; i < rekapRows.length; i++){ if(rekapRows[i].sekolah) return rekapRows[i].sekolah; }
+  return "";
+}
+function renderRekap(){
+  var html = teacherTabsHTML();
+  html += '<div class="card"><h2>Rekap Nilai</h2>' +
+    '<p class="small muted">Pilih file hasil ujian (JSON) yang diunduh siswa dari aplikasi ini — bisa banyak file sekaligus. Tabel rekap bisa diunduh sebagai CSV.</p>' +
+    '<div class="row"><label class="btn filebtn">Pilih File Hasil Siswa (JSON)<input type="file" accept=".json,application/json" multiple onchange="onResultFiles(this)"></label>' +
+    (rekapRows.length ? '<button class="btn" onclick="downloadRekapCSV()">Unduh Rekap (CSV)</button>' +
+      '<button class="btn ghost" onclick="clearRekap()">Bersihkan Tabel</button>' : "") + "</div>" +
+    '<div id="rekap-body">';
+  if(rekapRows.length === 0){
+    html += '<div class="alert info">Belum ada hasil yang dimuat. Minta siswa mengunduh hasil mereka (tombol <b>Unduh Hasil Saya</b> di layar hasil) lalu kumpulkan file JSON-nya ke guru.</div>';
+  }else{
+    html += rekapTableHTML();
+  }
+  html += "</div></div>";
+  setHTML(html);
+}
+function rekapTableHTML(){
+  var sorted = rekapRows.slice().sort(function(a, b){ return String(a.nama).localeCompare(String(b.nama)); });
+  var school = rekapSchool();
+  return (school ? '<p style="margin:0 0 10px"><b>Sekolah:</b> ' + esc(school) + '</p>' : "") + '<div class="tblwrap"><table><thead><tr><th>No</th><th>Username</th><th>Nama</th><th>Kelas</th>' + (school ? "<th>Sekolah</th>" : "") + '<th class="num">Skor</th><th>Benar/Total</th><th>Waktu</th><th>Tanggal</th><th>Status</th></tr></thead><tbody>' +
+    sorted.map(function(r, i){
+      return "<tr><td data-l='No'>" + (i + 1) + "</td><td data-l='Username'>" + esc(r.username) + "</td><td data-l='Nama'>" + esc(r.nama) + "</td><td data-l='Kelas'>" + esc(r.kelas) + "</td>" + (school ? "<td data-l='Sekolah'>" + esc(r.sekolah || school) + "</td>" : "") +
+        "<td data-l='Skor' class='num'><b>" + r.skor + "</b></td><td data-l='Benar/Total'>" + r.benar + "/" + r.total + "</td>" +
+        "<td data-l='Waktu'>" + esc(fmtDur(r.waktuDetik || 0)) + "</td><td data-l='Tanggal'>" + esc(fmtDate(r.tanggal)) + "</td>" +
+        "<td data-l='Status'>" + (r.lulus ? '<span class="badge ok">LULUS</span>' : '<span class="badge err">BELUM LULUS</span>') + "</td></tr>";
+    }).join("") + "</tbody></table></div>" +
+    '<p class="small muted" style="margin-top:10px">Total: ' + sorted.length + " siswa &bull; Rata-rata skor: " +
+    Math.round(sorted.reduce(function(a, r){ return a + r.skor; }, 0) / sorted.length) + "</p>";
+}
+function onResultFiles(input){
+  var files = Array.prototype.slice.call(input.files || []);
+  input.value = "";
+  if(!files.length) return;
+  var done = 0, added = 0, failed = 0;
+  files.forEach(function(f){
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var d = JSON.parse(reader.result);
+        if(!d || (d.tipe !== "hasil-ujian" && typeof d.skor !== "number")) throw new Error("bukan hasil");
+        rekapRows.push({
+          username:String(d.username || "-"), nama:String(d.nama || "-"), kelas:String(d.kelas || "-"), sekolah:String(d.sekolah || ""),
+          skor:Math.round(Number(d.skor) || 0), benar:Number(d.benar) || 0, total:Number(d.total) || 0,
+          waktuDetik:Number(d.waktuDetik) || 0, tanggal:String(d.tanggal || ""),
+          lulus: typeof d.lulus === "boolean" ? d.lulus : (Number(d.skor) >= (Number(d.kkm) || state.settings.kkm))
+        });
+        added++;
+      }catch(e){ failed++; }
+      done++;
+      if(done === files.length){
+        renderRekap();
+        toast(added + " file hasil dimuat" + (failed ? ", " + failed + " file tidak valid dilewati" : "") + ".");
+      }
+    };
+    reader.onerror = function(){ failed++; done++; if(done === files.length) renderRekap(); };
+    reader.readAsText(f);
+  });
+}
+function clearRekap(){ rekapRows = []; renderRekap(); }
+function downloadRekapCSV(){
+  var school = rekapSchool();
+  var lines = [school ? "username,nama,kelas,sekolah,skor,benar,total,waktu,tanggal,status" : "username,nama,kelas,skor,benar,total,waktu,tanggal,status"];
+  rekapRows.slice().sort(function(a, b){ return String(a.nama).localeCompare(String(b.nama)); }).forEach(function(r){
+    var vals = [r.username, r.nama, r.kelas];
+    if(school) vals.push(r.sekolah || school);
+    vals.push(r.skor, r.benar, r.total, fmtDur(r.waktuDetik || 0), fmtDate(r.tanggal), r.lulus ? "LULUS" : "BELUM LULUS");
+    lines.push(vals.map(csvCell).join(","));
+  });
+  downloadFile("rekap-nilai.csv", "\uFEFF" + lines.join("\n") + "\n", "text/csv");
+  toast("Rekap nilai diunduh sebagai CSV.");
+}
+
+/* ---------- Upload Soal (CSV) ---------- */
+var pendingQImport = null; // [{no,text,options,answer,image,status,note}]
+
+function onQuestionCSV(input){
+  var f = input.files && input.files[0]; if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var rows = parseCSV(reader.result);
+      if(rows.length < 1) throw new Error("kosong");
+      var header = rows[0].map(function(h){ return h.trim().toLowerCase(); });
+      var iNo = header.indexOf("no"), iSoal = header.indexOf("soal"),
+          iA = header.indexOf("a"), iB = header.indexOf("b"), iC = header.indexOf("c"), iD = header.indexOf("d"),
+          iKunci = header.indexOf("kunci"), iGambar = header.indexOf("gambar");
+      if(iSoal === -1 || iKunci === -1){ toast("Header CSV tidak lengkap. Pastikan ada kolom: no, soal, a, b, c, d, kunci, gambar."); return; }
+      function cell(row, idx){ return idx === -1 ? "" : String(row[idx] == null ? "" : row[idx]).trim(); }
+      pendingQImport = [];
+      for(var r = 1; r < rows.length; r++){
+        var row = rows[r];
+        var no = cell(row, iNo) || String(r);
+        var text = cell(row, iSoal);
+        var opts = [cell(row, iA), cell(row, iB), cell(row, iC), cell(row, iD)];
+        var kunciRaw = cell(row, iKunci).toUpperCase();
+        var gambar = cell(row, iGambar);
+        if(!text){
+          pendingQImport.push({ no:no, text:"", options:opts, answer:-1, image:null, status:"skip", note:"Dilewati — soal kosong" });
+          continue;
+        }
+        var filled = opts.filter(function(o){ return o !== ""; }).length;
+        if(filled < 4){
+          pendingQImport.push({ no:no, text:text, options:opts, answer:-1, image:null, status:"skip", note:"Dilewati — pilihan kurang dari 4" });
+          continue;
+        }
+        var ans = LETTERS.indexOf(kunciRaw);
+        if(ans === -1){
+          pendingQImport.push({ no:no, text:text, options:opts, answer:-1, image:null, status:"skip", note:"Dilewati — kunci tidak valid (" + (kunciRaw || "kosong") + ")" });
+          continue;
+        }
+        pendingQImport.push({ no:no, text:text, options:opts, answer:ans, image:gambar ? gambar : null, status:"ok", note:"OK" });
+      }
+      renderQCSVPreview();
+      var okCount = pendingQImport.filter(function(p){ return p.status === "ok"; }).length;
+      toast("Pratinjau siap: " + okCount + " soal akan diimpor.");
+    }catch(e){ toast("File CSV tidak bisa dibaca."); }
+  };
+  reader.readAsText(f);
+  input.value = "";
+}
+function renderQCSVPreview(){
+  var wrap = document.getElementById("soal-csv-preview"); if(!wrap || !pendingQImport) return;
+  var okCount = pendingQImport.filter(function(p){ return p.status === "ok"; }).length;
+  var html = '<hr class="sep"><h3>Pratinjau Upload Soal</h3>' +
+    "<p><b>" + okCount + "</b> dari " + pendingQImport.length + " baris soal akan diimpor.</p>" +
+    '<div class="tblwrap"><table><thead><tr><th>No</th><th>Soal</th><th>Kunci</th><th>Status</th></tr></thead><tbody>' +
+    pendingQImport.map(function(p){
+      var potongan = p.text.length > 90 ? p.text.slice(0, 90) + "…" : p.text;
+      return "<tr><td data-l='No'>" + esc(p.no) + "</td><td data-l='Soal'>" + esc(potongan || "—") + "</td>" +
+        "<td data-l='Kunci'>" + (p.answer >= 0 ? LETTERS[p.answer] : "—") + "</td>" +
+        "<td data-l='Status'>" + (p.status === "ok" ? '<span class="badge ok">OK</span>' : '<span class="badge warn">' + esc(p.note) + "</span>") + "</td></tr>";
+    }).join("") + "</tbody></table></div>" +
+    '<div class="row" style="margin-top:12px">' +
+      '<button class="btn" onclick="importQuestionsAppend()" ' + (okCount === 0 ? "disabled" : "") + ">Tambah ke Bank Soal (" + okCount + ")</button>" +
+      '<button class="btn warn" onclick="askImportQuestionsReplace()" ' + (okCount === 0 ? "disabled" : "") + ">Ganti Bank Soal</button>" +
+      '<button class="btn ghost" onclick="cancelQImport()">Batal</button></div>';
+  wrap.innerHTML = html;
+  renderMathIn(wrap);
+}
+function importedQuestions(){
+  return pendingQImport.filter(function(p){ return p.status === "ok"; }).map(function(p, i){
+    return { id:"q" + Date.now().toString(36) + "i" + i, text:p.text, options:p.options, answer:p.answer, image:p.image, explanation:"" };
+  });
+}
+function importQuestionsAppend(){
+  if(!pendingQImport) return;
+  var qs = importedQuestions();
+  state.questions = state.questions.concat(qs);
+  pendingQImport = null;
+  saveState(); renderSoalTab();
+  toast(qs.length + " soal ditambahkan ke bank soal.");
+}
+function askImportQuestionsReplace(){
+  confirmModal("Ganti seluruh bank soal?", "Semua " + state.questions.length + " soal lama akan dihapus dan diganti dengan soal hasil upload. Tindakan ini tidak bisa dibatalkan.", "Ganti Bank Soal", function(){
+    var qs = importedQuestions();
+    state.questions = qs;
+    pendingQImport = null; editingId = null; pendingImage = null;
+    saveState(); renderSoalTab();
+    toast("Bank soal diganti: " + qs.length + " soal.");
+  });
+}
+function cancelQImport(){
+  pendingQImport = null;
+  var wrap = document.getElementById("soal-csv-preview"); if(wrap) wrap.innerHTML = "";
+}
+function downloadTemplateSoalCSV(){
+  var csv = "\uFEFFno,soal,a,b,c,d,kunci,gambar\n" +
+    "1,Ibu kota Provinsi Jawa Timur adalah …,Semarang,Bandung,Surabaya,Malang,C,\n" +
+    '2,"Hasil dari $\\int 2x\\,dx$ adalah …",$2x^2 + C$,$x^2 + C$,$2 + C$,$x + C$,B,\n' +
+    "3,Perhatikan gambar pada tautan. Panjang sisi miring segitiga siku-siku tersebut adalah …,5 cm,6 cm,7 cm,8 cm,A,https://example.com/gambar-segitiga.png\n";
+  downloadFile("template-soal.csv", csv, "text/csv");
+}
+function downloadBankCSV(){
+  var lines = ["no,soal,a,b,c,d,kunci,gambar"];
+  state.questions.forEach(function(q, i){
+    var gambar = q.image && q.image.indexOf("http") === 0 ? q.image : "";
+    lines.push([i + 1, q.text, q.options[0], q.options[1], q.options[2], q.options[3], LETTERS[q.answer], gambar].map(csvCell).join(","));
+  });
+  downloadFile("bank-soal.csv", "\uFEFF" + lines.join("\n") + "\n", "text/csv");
+  toast("Bank soal diunduh sebagai CSV.");
+}
+
+/* ================= Mode Siswa ================= */
+var currentStudent = null;
+var exam = null; // { order:[{qi, opts:[origIdx,...]}], answers:{}, marked:{}, current, deadline, timerId, startedAt, finished }
+
+function enterStudent(){
+  if(state.questions.length === 0){
+    setHTML('<button class="btn ghost sm" onclick="renderHome()">&larr; Kembali</button>' +
+      '<div class="alert warn" style="margin-top:18px"><h3 style="margin-top:0">Belum ada soal ujian</h3>' +
+      "<p>Guru belum menyiapkan soal untuk ujian ini. Silakan hubungi guru Anda, atau tunggu sampai bank soal terisi.</p></div>" + creditHTML());
+    return;
+  }
+  renderStudentLogin("");
+}
+function renderStudentLogin(errMsg){
+  var noAccounts = state.accounts.length === 0;
+  setHTML('<button class="btn ghost sm" onclick="renderHome()">&larr; Kembali</button>' +
+    '<div class="card" style="max-width:520px;margin-left:auto;margin-right:auto"><h2>Masuk — Mode Siswa</h2>' + schoolLineHTML() +
+    '<p class="muted">Gunakan username dan password yang diberikan guru Anda.</p>' +
+    (noAccounts ? '<div class="alert warn">Admin/guru belum membuat akun siswa untuk ujian ini, jadi belum ada yang bisa masuk. Silakan hubungi guru Anda.</div>' : "") +
+    (errMsg ? '<div class="alert err">' + esc(errMsg) + "</div>" : "") +
+    '<form onsubmit="return doStudentLogin(event)">' +
+    '<label class="field"><span>Username</span><input type="text" id="li-user" autocomplete="username" ' + (noAccounts ? "disabled" : "") + "></label>" +
+    '<label class="field"><span>Password</span><input type="password" id="li-pass" autocomplete="current-password" ' + (noAccounts ? "disabled" : "") + "></label>" +
+    '<button class="btn block" type="submit" ' + (noAccounts ? "disabled" : "") + ">Masuk</button></form>" +
+    '<p class="small muted" style="margin-top:12px">Ujian: <b>' + esc(state.settings.title) + "</b> &bull; " + state.questions.length + " soal &bull; " + state.settings.duration + " menit</p></div>" +
+    creditHTML());
+  var u = document.getElementById("li-user"); if(u) u.focus();
+}
+function doStudentLogin(ev){
+  ev.preventDefault();
+  var user = document.getElementById("li-user").value.trim();
+  var pass = document.getElementById("li-pass").value;
+  var acc = state.accounts.find(function(a){ return a.username.toLowerCase() === user.toLowerCase(); });
+  if(!acc || acc.password !== pass){
+    renderStudentLogin("Username atau password salah. Periksa kembali data dari guru Anda, lalu coba lagi.");
+    var u2 = document.getElementById("li-user"); if(u2) u2.value = user;
+    return false;
+  }
+  currentStudent = { username:acc.username, nama:acc.nama, kelas:acc.kelas };
+  renderInstructions();
+  return false;
+}
+function renderInstructions(){
+  var s = state.settings;
+  setHTML('<div class="card" style="max-width:640px;margin-left:auto;margin-right:auto"><h2>' + esc(s.title) + "</h2>" + schoolLineHTML() +
+    '<table><tbody>' +
+    "<tr><td data-l='Peserta'><b>Peserta</b></td><td>" + esc(currentStudent.nama) + " (" + esc(currentStudent.username) + ")</td></tr>" +
+    "<tr><td data-l='Kelas'><b>Kelas</b></td><td>" + esc(currentStudent.kelas) + "</td></tr>" +
+    "<tr><td data-l='Jumlah soal'><b>Jumlah soal</b></td><td>" + state.questions.length + " soal</td></tr>" +
+    "<tr><td data-l='Durasi'><b>Durasi</b></td><td>" + s.duration + " menit</td></tr>" +
+    "<tr><td data-l='KKM'><b>KKM (nilai minimum lulus)</b></td><td>" + s.kkm + "%</td></tr>" +
+    "<tr><td data-l='Kode ujian'><b>Kode ujian</b></td><td>" + esc(examCode()) + "</td></tr>" +
+    "</tbody></table>" +
+    '<div class="alert info"><b>Petunjuk:</b><ul style="margin:6px 0 0;padding-left:20px">' +
+    "<li>Jawaban tersimpan otomatis setiap Anda memilih pilihan.</li>" +
+    "<li>Gunakan tombol <b>Tandai</b> untuk menandai soal yang ingin ditinjau lagi, dan navigator soal untuk berpindah soal.</li>" +
+    "<li>Saat waktu habis, ujian terkumpul otomatis.</li>" +
+    "<li>Pastikan koneksi dan baterai perangkat cukup sebelum mulai.</li></ul></div>" +
+    '<div class="row"><button class="btn" onclick="startExam()">Mulai Ujian</button>' +
+    '<button class="btn ghost" onclick="renderHome()">Batal</button></div></div>' + creditHTML());
+}
+function startExam(){
+  var order = state.questions.map(function(q, i){
+    var opts = [0,1,2,3];
+    if(state.settings.shuffleOpt) opts = shuffleArr(opts);
+    return { qi:i, opts:opts };
+  });
+  if(state.settings.shuffleQ) order = shuffleArr(order);
+  exam = { order:order, answers:{}, marked:{}, current:0,
+           deadline:Date.now() + state.settings.duration * 60000,
+           startedAt:Date.now(), timerId:null, finished:false };
+  renderExamQuestion();
+  exam.timerId = setInterval(tickTimer, 500);
+  tickTimer();
+}
+function stopTimer(){ if(exam && exam.timerId){ clearInterval(exam.timerId); exam.timerId = null; } }
+function tickTimer(){
+  if(!exam || exam.finished) return;
+  var remain = Math.round((exam.deadline - Date.now()) / 1000);
+  var el = document.getElementById("exam-timer");
+  if(el){
+    el.textContent = fmtTime(remain);
+    el.classList.toggle("low", remain <= 60);
+  }
+  if(remain <= 0) submitExam(true);
+}
+function answeredCount(){ return Object.keys(exam.answers).length; }
+function renderExamQuestion(){
+  var s = state.settings;
+  var pos = exam.current;
+  var item = exam.order[pos];
+  var q = state.questions[item.qi];
+  var total = exam.order.length;
+  var chosen = exam.answers[pos];
+  var remain = Math.max(0, Math.round((exam.deadline - Date.now()) / 1000));
+
+  var html = '<div class="examhead"><div class="row between">' +
+    "<div><b>" + esc(currentStudent.nama) + '</b> <span class="muted">(' + esc(currentStudent.username) + ")</span>" +
+    '<div class="small muted">' + (schoolName() ? esc(schoolName()) + " &bull; " : "") + esc(currentStudent.kelas) + " &bull; " + esc(s.title) + "</div></div>" +
+    '<div class="timer' + (remain <= 60 ? " low" : "") + '" id="exam-timer">' + fmtTime(remain) + "</div></div>" +
+    '<div class="progressbar"><i style="width:' + Math.round(answeredCount() / total * 100) + '%"></i></div>' +
+    '<p class="small muted" style="margin:6px 0 0">Soal ' + (pos + 1) + " dari " + total + " &bull; Terjawab " + answeredCount() + " dari " + total + "</p></div>";
+
+  html += '<div class="card"><p class="small muted" style="margin:0 0 4px">Soal ' + (pos + 1) + "</p>" +
+    '<div style="font-size:1.08rem;font-weight:600">' + esc(q.text) + "</div>" +
+    (q.image ? '<img class="qimg" src="' + q.image + '" alt="Gambar soal ' + (pos + 1) + '">' : "") +
+    "<div>" + item.opts.map(function(origIdx, dispIdx){
+      return '<button class="opt' + (chosen === origIdx ? " sel" : "") + '" onclick="chooseAnswer(' + origIdx + ')">' +
+        '<span class="letter">' + LETTERS[dispIdx] + '</span><span class="grow">' + esc(q.options[origIdx]) + "</span></button>";
+    }).join("") + "</div>" +
+    '<div class="row" style="margin-top:14px">' +
+      '<button class="btn ' + (exam.marked[pos] ? "" : "ghost") + '" onclick="toggleMark()">' + (exam.marked[pos] ? "✓ Ditandai — klik untuk melepas" : "Tandai untuk Ditinjau") + "</button>" +
+    "</div>" +
+    '<hr class="sep"><div class="row between">' +
+      '<button class="btn ghost" onclick="gotoQuestion(' + (pos - 1) + ')" ' + (pos === 0 ? "disabled" : "") + ">&larr; Sebelumnya</button>" +
+      (pos < total - 1
+        ? '<button class="btn" onclick="gotoQuestion(' + (pos + 1) + ')">Berikutnya &rarr;</button>'
+        : '<button class="btn" onclick="renderReview()">Ke Layar Review</button>') +
+    "</div></div>";
+
+  html += '<div class="card flat"><h3 style="margin-top:0">Navigator Soal</h3><div class="navgrid">' +
+    exam.order.map(function(it, i){
+      var cls = (exam.answers[i] !== undefined ? "done" : "") + (i === pos ? " cur" : "");
+      return '<button class="' + cls.trim() + '" onclick="gotoQuestion(' + i + ')" aria-label="Soal ' + (i + 1) + '">' + (i + 1) +
+        (exam.marked[i] ? '<span class="dot"></span>' : "") + "</button>";
+    }).join("") + "</div>" +
+    '<p class="small muted">Hijau = sudah dijawab &bull; titik oranye = ditandai &bull; bingkai oranye = soal saat ini</p>' +
+    '<div class="row"><button class="btn warn" onclick="renderReview()">Selesai — Ke Layar Review</button></div></div>';
+
+  setHTML(html);
+}
+function chooseAnswer(origIdx){
+  exam.answers[exam.current] = origIdx;
+  renderExamQuestion();
+}
+function toggleMark(){
+  exam.marked[exam.current] = !exam.marked[exam.current];
+  renderExamQuestion();
+}
+function gotoQuestion(i){
+  if(i < 0 || i >= exam.order.length) return;
+  exam.current = i;
+  renderExamQuestion();
+}
+function renderReview(){
+  var total = exam.order.length;
+  var html = '<div class="card"><h2>Review Jawaban</h2>' +
+    "<p>Terjawab <b>" + answeredCount() + "</b> dari <b>" + total + "</b> soal. Periksa kembali sebelum mengumpulkan.</p>" +
+    exam.order.map(function(it, i){
+      var st = exam.answers[i] !== undefined
+        ? '<span class="badge ok">Terjawab</span>'
+        : '<span class="badge err">Belum dijawab</span>';
+      var mk = exam.marked[i] ? ' <span class="badge warn">Ditandai</span>' : "";
+      return '<div class="reviewitem"><b style="min-width:2ch">' + (i + 1) + '.</b><span class="grow">' + st + mk + "</span>" +
+        '<button class="btn ghost sm" onclick="gotoQuestion(' + i + ')">Buka Soal</button></div>';
+    }).join("") +
+    '<hr class="sep"><div class="row between">' +
+    '<button class="btn ghost" onclick="renderExamQuestion()">Kembali ke Ujian</button>' +
+    '<button class="btn" onclick="askSubmit()">Kumpulkan Sekarang</button></div></div>';
+  setHTML(html);
+}
+function askSubmit(){
+  var belum = exam.order.length - answeredCount();
+  showModal("<h3>Kumpulkan ujian?</h3><p>" +
+    (belum > 0 ? "Masih ada <b>" + belum + " soal belum dijawab</b> — soal kosong dihitung salah. " : "Semua soal sudah dijawab. ") +
+    'Setelah dikumpulkan, jawaban tidak bisa diubah.</p><div class="row" style="margin-top:16px;justify-content:flex-end">' +
+    '<button class="btn ghost" onclick="closeModal()">Belum, periksa lagi</button>' +
+    '<button class="btn" onclick="closeModal();submitExam(false)">Ya, Kumpulkan</button></div>');
+}
+function submitExam(auto){
+  if(!exam || exam.finished) return;
+  exam.finished = true;
+  stopTimer();
+  var benar = 0;
+  var jawaban = exam.order.map(function(it, i){
+    var q = state.questions[it.qi];
+    var pilihan = exam.answers[i] !== undefined ? exam.answers[i] : null;
+    var isBenar = pilihan === q.answer;
+    if(isBenar) benar++;
+    return { nomor:i + 1, idSoal:q.id, pilihanIndex:pilihan, kunciIndex:q.answer, benar:isBenar };
+  });
+  var total = exam.order.length;
+  var skor = total ? Math.round(benar / total * 100) : 0;
+  var waktuDetik = Math.min(state.settings.duration * 60, Math.round((Date.now() - exam.startedAt) / 1000));
+  var result = {
+    tipe:"hasil-ujian", aplikasi:"Aplikasi Ujian Online — Guru & Siswa", kodeUjian:examCode(),
+    judulUjian:state.settings.title, sekolah:state.settings.school || "",
+    username:currentStudent.username, nama:currentStudent.nama, kelas:currentStudent.kelas,
+    skor:skor, benar:benar, total:total, kkm:state.settings.kkm, lulus:skor >= state.settings.kkm,
+    waktuDetik:waktuDetik, tanggal:new Date().toISOString(), jawaban:jawaban
+  };
+  exam.result = result;
+  if(auto) toast("Waktu habis — ujian terkumpul otomatis.");
+  renderResult();
+}
+function renderResult(){
+  var r = exam.result;
+  var html = '<div class="card" style="text-align:center"><p class="muted" style="margin:0">' + esc(r.judulUjian) + "</p>" + (r.sekolah ? '<p class="schoolname" style="margin:4px 0 0">' + esc(r.sekolah) + "</p>" : "") +
+    '<div class="scorebig" style="margin:10px 0 2px">' + r.skor + "</div>" +
+    '<p style="margin:0"><span class="badge ' + (r.lulus ? "ok" : "err") + '" style="font-size:1rem;padding:5px 18px">' + (r.lulus ? "LULUS" : "BELUM LULUS") + "</span></p>" +
+    '<p style="margin:12px 0 2px"><b>' + esc(r.nama) + "</b> (" + esc(r.username) + ") &bull; " + esc(r.kelas) + "</p>" +
+    '<p class="muted" style="margin:0">Benar ' + r.benar + " dari " + r.total + " soal &bull; KKM " + r.kkm + "% &bull; Waktu pengerjaan " + fmtDur(r.waktuDetik) + "</p>" +
+    '<div class="row" style="justify-content:center;margin-top:18px">' +
+      '<button class="btn" onclick="downloadMyResult()">Unduh Hasil Saya (JSON)</button>' +
+      '<a class="btn ghost" target="_blank" rel="noopener" href="' + waLink(r) + '">Kirim via WhatsApp</a>' +
+    "</div>" +
+    '<p class="small muted">Unduh hasil Anda lalu kirimkan file-nya ke guru agar nilai masuk rekap.</p></div>';
+
+  html += '<div class="card"><h2>Pembahasan</h2>' +
+    exam.order.map(function(it, i){
+      var q = state.questions[it.qi];
+      var j = r.jawaban[i];
+      var optsHTML = it.opts.map(function(origIdx, dispIdx){
+        var cls = "";
+        if(origIdx === q.answer) cls = " correct";
+        else if(j.pilihanIndex === origIdx) cls = " wrong";
+        var tag = origIdx === q.answer ? ' <span class="badge ok">Kunci</span>'
+                : (j.pilihanIndex === origIdx ? ' <span class="badge err">Jawaban Anda</span>' : "");
+        return '<div class="opt' + cls + '" style="cursor:default"><span class="letter">' + LETTERS[dispIdx] + '</span><span class="grow">' + esc(q.options[origIdx]) + tag + "</span></div>";
+      }).join("");
+      return '<div style="margin:18px 0"><p style="margin:0 0 2px"><span class="badge ' + (j.benar ? "ok" : "err") + '">' + (j.benar ? "Benar" : "Salah") + '</span> <b>Soal ' + (i + 1) + "</b></p>" +
+        '<div style="font-weight:600">' + esc(q.text) + "</div>" +
+        (q.image ? '<img class="qimg" src="' + q.image + '" alt="Gambar soal ' + (i + 1) + '">' : "") +
+        optsHTML +
+        (j.pilihanIndex === null ? '<p class="small" style="color:var(--danger)">Soal ini tidak dijawab.</p>' : "") +
+        (q.explanation ? '<div class="alert info" style="margin:8px 0 0"><b>Pembahasan:</b> ' + esc(q.explanation) + "</div>" : "") +
+        "</div>";
+    }).join("") +
+    '<hr class="sep"><div class="row"><button class="btn ghost" onclick="renderHome()">Kembali ke Layar Awal</button></div></div>' +
+    creditHTML();
+  setHTML(html);
+}
+function downloadMyResult(){
+  var r = exam.result;
+  var name = "hasil-" + r.kodeUjian + "-" + r.username + ".json";
+  downloadFile(name, JSON.stringify(r, null, 2), "application/json");
+  toast("File hasil diunduh. Kirimkan file ini ke guru Anda.");
+}
+function waLink(r){
+  var text = "Hasil Ujian — " + r.judulUjian + "\n" +
+    "Username: " + r.username + "\n" +
+    "Nama: " + r.nama + "\n" +
+    "Kelas: " + r.kelas + "\n" +
+    "Skor: " + r.skor + " (" + r.benar + "/" + r.total + " benar) — " + (r.lulus ? "LULUS" : "BELUM LULUS");
+  return "https://wa.me/?text=" + encodeURIComponent(text);
+}
+
+/* ================= Init ================= */
+window.addEventListener("beforeunload", function(e){
+  if(exam && !exam.finished){ e.preventDefault(); e.returnValue = ""; }
+});
+window.addEventListener("load", function(){ renderMathIn(app); });
+loadState();
+renderHome();
+</script>
+  </body>
+</html>
