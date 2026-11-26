@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>Aplikasi Ujian Online — Guru &amp; Siswa</title>
+    <title>Aplikasi Ujian Online — Admin, Guru &amp; Siswa</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
     <style>
       :root{
@@ -60,7 +60,7 @@
       .btn.block{width:100%}
       label.field{display:block;margin:12px 0}
       label.field>span{display:block;font-weight:600;margin-bottom:6px;font-size:.95rem}
-      input[type="text"],input[type="password"],input[type="number"],textarea,select{
+      input[type="text"],input[type="password"],input[type="number"],input[type="date"],textarea,select{
         width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;
         background:var(--surface);color:var(--ink);font:inherit;font-size:1rem}
       textarea{resize:vertical;min-height:5.5rem}
@@ -68,8 +68,7 @@
       .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       @media (max-width:640px){.grid2{grid-template-columns:1fr}}
       /* Role picker */
-      .roles{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
-      @media (max-width:640px){.roles{grid-template-columns:1fr}}
+      .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:18px}
       .role{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);
         border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;cursor:pointer;color:var(--ink)}
       .role:hover{border-color:var(--primary)}
@@ -156,14 +155,90 @@
       .filebtn input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
       .kbd{background:var(--surface2);border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
       code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+      .logo-home{max-height:72px;max-width:230px;object-fit:contain}
+      .logo-sm{height:40px;width:40px;object-fit:contain;flex:0 0 auto}
+      .logo-thumb{max-height:72px;max-width:160px;object-fit:contain;border:1px solid var(--border);border-radius:10px;background:#fff;padding:6px}
+      #print-sheet .ps-logo{display:block;margin:0 auto 6px;max-height:60px;max-width:200px;object-fit:contain}
       .reviewitem{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--surface2)}
+      /* Kartu Login Siswa (layar) */
+      .logincards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+      @media (max-width:640px){.logincards{grid-template-columns:1fr}}
+      .logincard{border:1.5px solid var(--border);border-radius:12px;padding:16px;background:var(--surface)}
+      .logincard .lc-head{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:10px}
+      .logincard .lc-title{font-weight:800;font-size:1.02rem}
+      .logincard .lc-name{font-size:1.25rem;font-weight:800;margin:2px 0 6px}
+      .logincard table{font-size:.95rem}
+      .logincard td{border-bottom:none;padding:3px 8px 3px 0}
+      .logincard td:first-child{color:var(--muted);width:34%}
+      .logincard .lc-cred{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+      @media (max-width:640px){
+        .logincard table{display:table}
+        .logincard thead{display:table-header-group}
+        .logincard tbody{display:table-row-group}
+        .logincard tr{display:table-row;border:none;margin:0;padding:0;background:transparent}
+        .logincard td{display:table-cell}
+        .logincard td::before{content:none;display:none}
+      }
+      /* Kartu Login Siswa (cetak) */
+      #print-cards{color:#111;background:#fff}
+      #print-cards .lc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
+      #print-cards .lc-card{border:1.5px dashed #777;border-radius:4mm;padding:5mm;break-inside:avoid;page-break-inside:avoid}
+      #print-cards .lc-head{display:flex;gap:3mm;align-items:center;border-bottom:1px solid #bbb;padding-bottom:2.5mm;margin-bottom:2.5mm}
+      #print-cards .lc-logo{height:11mm;width:11mm;object-fit:contain}
+      #print-cards .lc-title{font-weight:800;font-size:12pt}
+      #print-cards .lc-school{font-size:9.5pt;color:#333}
+      #print-cards .lc-name{font-size:14pt;font-weight:800;margin:1mm 0 2mm}
+      #print-cards table{width:100%;border-collapse:collapse;font-size:10pt}
+      #print-cards th,#print-cards td{border-bottom:none;padding:1mm 2mm 1mm 0;text-align:left;vertical-align:top;text-transform:none;letter-spacing:0;color:#111;font-size:10pt}
+      #print-cards td:first-child{width:30%;color:#444}
+      #print-cards .lc-cred{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
       hr.sep{border:none;border-top:1px solid var(--border);margin:18px 0}
+      /* ===== Lembar hasil khusus print (PDF) ===== */
+      .print-only{display:none}
+      #print-sheet{color:#111;background:#fff}
+      #print-sheet .ps-school{font-size:13pt;font-weight:700;text-align:center;margin:0}
+      #print-sheet .ps-title{font-size:11pt;text-align:center;margin:2px 0 0;color:#333}
+      #print-sheet .ps-doc{font-size:17pt;font-weight:800;text-align:center;margin:10px 0 2px;letter-spacing:.01em}
+      #print-sheet .ps-rule{border:none;border-top:2px solid #111;margin:10px 0 14px}
+      #print-sheet .ps-score{text-align:center;margin:10px 0 4px}
+      #print-sheet .ps-scorebig{font-size:34pt;font-weight:800;line-height:1}
+      #print-sheet .ps-badge{display:inline-block;padding:3px 16px;border-radius:999px;font-weight:700;font-size:11pt;margin-top:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      #print-sheet .ps-badge.ok{background:#e3f3e8;color:#177245;border:1px solid #9fd3ae}
+      #print-sheet .ps-badge.err{background:#fbe9e7;color:#b3261e;border:1px solid #eda9a3}
+      #print-sheet table{width:100%;border-collapse:collapse;font-size:10pt}
+      #print-sheet th,#print-sheet td{border-bottom:1px solid #ccc;padding:5px 8px;text-align:left;vertical-align:top;text-transform:none;letter-spacing:0;color:#111;font-size:10pt}
+      #print-sheet th{background:#f2f2f2;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      #print-sheet .ps-meta td:first-child{width:34%;font-weight:600}
+      #print-sheet h3{font-size:12pt;margin:16px 0 6px}
+      #print-sheet .ps-expl{font-size:10pt;margin:4px 0}
+      @page{size:A4;margin:14mm 12mm}
+      @media print{
+        body{background:#fff!important;color:#000!important;font-size:11pt}
+        .wrap,.toast,#modal-root{display:none!important}
+        #print-sheet,#print-cards{display:none!important}
+        body.printing-result #print-sheet{display:block!important}
+        body.printing-cards #print-cards{display:block!important}
+        #print-cards table{display:table}
+        #print-cards tbody{display:table-row-group}
+        #print-cards tr{display:table-row}
+        #print-cards td{display:table-cell}
+        #print-cards td::before{content:none!important;display:none!important}
+        #print-sheet table{display:table}
+        #print-sheet thead{display:table-header-group}
+        #print-sheet tbody{display:table-row-group}
+        #print-sheet tr{display:table-row;border:none;margin:0;padding:0;background:transparent}
+        #print-sheet td,#print-sheet th{display:table-cell}
+        #print-sheet td::before{content:none!important;display:none!important}
+        #print-sheet .ps-avoid{break-inside:avoid}
+      }
     </style>
   </head>
   <body>
     <main class="wrap" id="app" aria-live="polite"></main>
     <div class="toast" id="toast" role="status"></div>
     <div id="modal-root"></div>
+    <div id="print-sheet" class="print-only" aria-hidden="true"></div>
+    <div id="print-cards" class="print-only" aria-hidden="true"></div>
 
     <script id="state-embed" type="application/json">
 {
@@ -339,7 +414,7 @@ var LS_KEY = "aplikasiUjianOnline.v1";
 var state = null;
 
 function defaultState(){
-  return { settings:{ title:"Ujian Tanpa Judul", duration:30, kkm:70, shuffleQ:false, shuffleOpt:false, school:"" }, questions:[], accounts:[] };
+  return { settings:{ title:"Ujian Tanpa Judul", duration:30, kkm:70, shuffleQ:false, shuffleOpt:false, school:"", logo:"", examLink:"" }, questions:[], accounts:[] };
 }
 function normalizeState(s){
   if(!s || typeof s !== "object") return defaultState();
@@ -347,6 +422,8 @@ function normalizeState(s){
   if(s.settings){
     d.settings.title = String(s.settings.title || d.settings.title);
     d.settings.school = String(s.settings.school || "");
+    d.settings.examLink = String(s.settings.examLink || "");
+    d.settings.logo = (typeof s.settings.logo === "string" && s.settings.logo.indexOf("data:image/") === 0) ? s.settings.logo : "";
     d.settings.duration = Math.max(1, parseInt(s.settings.duration,10) || 30);
     d.settings.kkm = Math.min(100, Math.max(0, parseInt(s.settings.kkm,10) || 0));
     d.settings.shuffleQ = !!s.settings.shuffleQ;
@@ -406,7 +483,10 @@ function renderMathIn(el){
     ], throwOnError:false });
   }catch(e){}
 }
-function setHTML(html){ app.innerHTML = html; window.scrollTo(0,0); renderMathIn(app); }
+function setHTML(html){
+  app.innerHTML = html; window.scrollTo(0,0); renderMathIn(app);
+  var ps = document.getElementById("print-sheet"); if(ps) ps.innerHTML = "";
+}
 function shuffleArr(a){
   var arr = a.slice();
   for(var i = arr.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
@@ -456,15 +536,26 @@ function confirmModal(title, msg, okLabel, onOk){
 function creditHTML(){ return '<p class="credit">Dibuat oleh @budhisant2026</p>'; }
 function schoolName(){ return (state.settings.school || "").trim(); }
 function schoolLineHTML(){ var sn = schoolName(); return sn ? '<p class="schoolname">' + esc(sn) + "</p>" : ""; }
+function schoolLogo(){ return (state.settings && typeof state.settings.logo === "string") ? state.settings.logo : ""; }
+function logoHTML(cls){
+  var l = schoolLogo();
+  return l ? '<img class="' + cls + '" src="' + l + '" alt="Logo sekolah">' : "";
+}
+function logoCenteredHTML(){
+  var l = schoolLogo();
+  return l ? '<div style="text-align:center;margin:2px 0 8px"><img class="logo-home" src="' + l + '" alt="Logo sekolah"></div>' : "";
+}
 
 /* ================= Layar Awal ================= */
 function renderHome(){
   stopTimer();
   setHTML(
-    "<h1>Aplikasi Ujian Online — Guru &amp; Siswa</h1>" + schoolLineHTML() +
-    "<p class='muted'>Pilih mode untuk memulai. Guru menyiapkan soal, akun siswa, dan rekap nilai; siswa masuk dengan akun yang diberikan guru lalu mengerjakan ujian.</p>" +
+    logoCenteredHTML() +
+    "<h1>Aplikasi Ujian Online — Admin, Guru &amp; Siswa</h1>" + schoolLineHTML() +
+    "<p class='muted'>Pilih mode untuk memulai. Admin mengelola data siswa dan pengaturan sekolah, guru menyiapkan soal dan mengatur ujian, siswa masuk dengan akun yang diberikan lalu mengerjakan ujian.</p>" +
     '<div class="roles">' +
-      '<button class="role" onclick="renderTeacher(\'soal\')"><div class="rt">Mode Guru</div><div class="rd">Buat &amp; edit soal (gambar + rumus matematika), atur ujian, kelola akun siswa, dan unduh rekap nilai.</div></button>' +
+      '<button class="role" onclick="renderAdmin(\'akun\')"><div class="rt">Mode Admin</div><div class="rd">Kelola akun siswa (tambah &amp; upload CSV), pengaturan sekolah (nama + logo), rekap nilai, dan unduh file ujian.</div></button>' +
+      '<button class="role" onclick="renderTeacher()"><div class="rt">Mode Guru</div><div class="rd">Buat &amp; edit soal (gambar + rumus matematika), atur ujian, dan upload soal lewat template CSV.</div></button>' +
       '<button class="role" onclick="enterStudent()"><div class="rt">Mode Siswa</div><div class="rd">Masuk dengan username &amp; password dari guru, kerjakan ujian, dan lihat hasil serta pembahasan.</div></button>' +
     "</div>" +
     '<div class="card flat"><h3>' + esc(state.settings.title) + '</h3>' +
@@ -473,32 +564,138 @@ function renderHome(){
   );
 }
 
-/* ================= Mode Guru ================= */
-var teacherTab = "soal";
+/* ================= Mode Admin & Guru ================= */
+var adminTab = "akun";
 var editingId = null;      // id soal yang sedang diedit; "baru" = tambah soal
 var pendingImage = null;   // gambar pada form editor (data URL / null)
 var editingAccount = null; // username akun yang sedang diedit
 
-function teacherTabsHTML(){
-  function tab(id, label){ return '<button class="' + (teacherTab === id ? "on" : "") + '" onclick="renderTeacher(\'' + id + '\')">' + label + "</button>"; }
+function adminTabsHTML(){
+  function tab(id, label){ return '<button class="' + (adminTab === id ? "on" : "") + '" onclick="renderAdmin(\'' + id + '\')">' + label + "</button>"; }
   return '<div class="row between"><button class="btn ghost sm" onclick="renderHome()">&larr; Kembali</button>' +
-    '<span class="badge info">Mode Guru</span></div>' +
-    '<div class="tabs">' + tab("soal","Soal & Pengaturan") + tab("akun","Kelola Akun Siswa") + tab("rekap","Rekap Nilai") + "</div>";
+    '<span class="badge info">Mode Admin</span></div>' +
+    '<div class="tabs">' + tab("akun","Kelola Akun Siswa") + tab("sekolah","Pengaturan Sekolah") + tab("kartu","Kartu Login Siswa") + tab("rekap","Rekap Nilai") + tab("bagikan","Bagikan Ujian") + "</div>";
 }
-function renderTeacher(tab){
-  teacherTab = tab || teacherTab;
-  if(teacherTab === "akun") return renderAccounts();
-  if(teacherTab === "rekap") return renderRekap();
+function renderAdmin(tab){
+  adminTab = tab || adminTab;
+  if(adminTab === "sekolah") return renderSchoolTab();
+  if(adminTab === "kartu") return renderLoginCards();
+  if(adminTab === "rekap") return renderRekap();
+  if(adminTab === "bagikan") return renderShareTab();
+  return renderAccounts();
+}
+function guruHeaderHTML(){
+  return '<div class="row between"><button class="btn ghost sm" onclick="renderHome()">&larr; Kembali</button>' +
+    '<span class="badge info">Mode Guru</span></div>';
+}
+function renderTeacher(){
   return renderSoalTab();
+}
+
+/* ---------- Tab Pengaturan Sekolah (Admin) ---------- */
+function renderSchoolTab(){
+  var s = state.settings;
+  var html = adminTabsHTML();
+  html += '<div class="card"><h2>Pengaturan Sekolah</h2>' +
+    '<label class="field"><span>Nama Sekolah (opsional — bila diisi, tampil di layar siswa, hasil, dan rekap nilai)</span><input type="text" id="set-school" value="' + esc(s.school || "") + '" placeholder="cth. SMK Negeri 1 …"></label>' +
+    '<div class="field"><span style="display:block;font-weight:600;margin-bottom:6px;font-size:.95rem">Logo Sekolah (opsional — PNG/JPG, terpisah dari nama sekolah)</span>' +
+      (s.logo ? '<div style="margin-bottom:8px"><img class="logo-thumb" src="' + s.logo + '" alt="Pratinjau logo sekolah"></div>' : "") +
+      '<div class="row"><label class="btn ghost sm filebtn">' + (s.logo ? "Ganti Logo" : "Upload Logo") + '<input type="file" accept="image/png,image/jpeg" onchange="onLogoUpload(this)"></label>' +
+      (s.logo ? '<button type="button" class="btn danger sm" onclick="removeLogo()">Hapus Logo</button>' : "") + "</div>" +
+      '<p class="small muted">Logo tampil di layar awal, login siswa, instruksi, banner ujian, layar hasil, dan lembar hasil PDF. Logo otomatis dikecilkan (maks. 512px) agar file ujian tetap ringan.</p></div>' +
+    '<div class="row" style="margin-top:12px"><button class="btn" onclick="saveSchoolSettings()">Simpan Pengaturan Sekolah</button></div></div>';
+  setHTML(html);
+}
+function saveSchoolSettings(){
+  state.settings.school = document.getElementById("set-school").value.trim();
+  saveState(); toast("Pengaturan sekolah tersimpan."); renderSchoolTab();
+}
+
+/* ---------- Tab Bagikan Ujian (Admin) ---------- */
+function renderShareTab(){
+  var html = adminTabsHTML();
+  html += '<div class="card"><h2>Bagikan Ujian ke Siswa</h2>' +
+    '<p class="small muted">Tombol di bawah mengunduh satu file <span class="kbd">index.html</span> yang sudah berisi soal, pengaturan, dan akun siswa saat ini. Upload file itu ke GitHub Pages (atau hosting statis lain), lalu bagikan alamatnya ke siswa — file statis ringan, bisa dibuka banyak siswa bersamaan.</p>' +
+    '<div class="row"><button class="btn" onclick="downloadExamFile()">Unduh File Ujian (index.html)</button></div></div>';
+  setHTML(html);
+}
+
+/* ---------- Tab Kartu Login Siswa (Admin) ---------- */
+function setPrintMode(mode){
+  document.body.classList.remove("printing-result", "printing-cards");
+  if(mode) document.body.classList.add(mode);
+}
+function loginCardHTML(a){
+  var link = (state.settings.examLink || "").trim();
+  var logo = schoolLogo();
+  return '<div class="logincard">' +
+    '<div class="lc-head">' + (logo ? '<img class="logo-sm" src="' + logo + '" alt="Logo sekolah">' : "") +
+    '<div><div class="lc-title">Kartu Login Ujian</div>' + (schoolName() ? '<div class="small muted">' + esc(schoolName()) + "</div>" : "") + "</div></div>" +
+    '<div class="lc-name">' + esc(a.nama) + "</div>" +
+    "<table><tbody>" +
+    "<tr><td>Kelas</td><td><b>" + esc(a.kelas) + "</b></td></tr>" +
+    '<tr><td>Username</td><td class="lc-cred">' + esc(a.username) + "</td></tr>" +
+    '<tr><td>Password</td><td class="lc-cred">' + esc(a.password) + "</td></tr>" +
+    "<tr><td>Ujian</td><td>" + esc(state.settings.title) + "</td></tr>" +
+    "<tr><td>Kode ujian</td><td>" + esc(examCode()) + "</td></tr>" +
+    "<tr><td>Link ujian</td><td>" + (link ? esc(link) : "Buka link ujian dari guru/admin") + "</td></tr>" +
+    "</tbody></table></div>";
+}
+function renderLoginCards(){
+  var html = adminTabsHTML();
+  html += '<div class="card"><h2>Kartu Login Siswa</h2>' +
+    '<p class="small muted">Kartu login dibuat otomatis dari daftar akun siswa (termasuk hasil upload CSV). Cetak, potong mengikuti garis putus-putus pada hasil cetak, lalu bagikan satu kartu ke tiap siswa. Kartu berisi password — berikan hanya ke siswa yang bersangkutan.</p>' +
+    '<label class="field"><span>Link Ujian (alamat GitHub Pages tempat file ujian di-upload)</span><input type="text" id="lk-link" value="' + esc(state.settings.examLink || "") + '" placeholder="cth. https://budh1sant.github.io/ujian-online/"></label>' +
+    '<div class="row"><button class="btn" onclick="saveExamLink()">Simpan Link</button>' +
+    (state.accounts.length ? '<button class="btn ghost" onclick="printLoginCards()">Cetak Kartu Login (PDF)</button>' : "") + "</div>" +
+    '<p class="small muted">Klik Cetak lalu pilih Save as PDF / Simpan sebagai PDF. Kalau link dikosongkan, kartu menampilkan petunjuk "Buka link ujian dari guru/admin".</p></div>';
+  if(state.accounts.length === 0){
+    html += '<div class="alert warn">Belum ada akun siswa. Tambahkan akun dulu di Kelola Akun Siswa.</div>';
+  }else{
+    html += '<div class="logincards">' + state.accounts.map(function(a){ return loginCardHTML(a); }).join("") + "</div>";
+  }
+  setHTML(html);
+  setPrintMode("printing-cards");
+  var pc = document.getElementById("print-cards");
+  if(pc) pc.innerHTML = buildPrintCardsHTML();
+}
+function saveExamLink(){
+  state.settings.examLink = document.getElementById("lk-link").value.trim();
+  saveState(); toast("Link ujian tersimpan."); renderLoginCards();
+}
+function buildPrintCardsHTML(){
+  if(!state.accounts.length) return "";
+  var link = (state.settings.examLink || "").trim();
+  var logo = schoolLogo();
+  var cards = state.accounts.map(function(a){
+    return '<div class="lc-card">' +
+      '<div class="lc-head">' + (logo ? '<img class="lc-logo" src="' + logo + '" alt="">' : "") +
+      '<div><div class="lc-title">Kartu Login Ujian</div>' + (schoolName() ? '<div class="lc-school">' + esc(schoolName()) + "</div>" : "") + "</div></div>" +
+      '<div class="lc-name">' + esc(a.nama) + "</div>" +
+      "<table><tbody>" +
+      "<tr><td>Kelas</td><td><b>" + esc(a.kelas) + "</b></td></tr>" +
+      '<tr><td>Username</td><td class="lc-cred">' + esc(a.username) + "</td></tr>" +
+      '<tr><td>Password</td><td class="lc-cred">' + esc(a.password) + "</td></tr>" +
+      "<tr><td>Ujian</td><td>" + esc(state.settings.title) + "</td></tr>" +
+      "<tr><td>Kode ujian</td><td>" + esc(examCode()) + "</td></tr>" +
+      "<tr><td>Link ujian</td><td>" + (link ? esc(link) : "Buka link ujian dari guru/admin") + "</td></tr>" +
+      "</tbody></table></div>";
+  }).join("");
+  return '<div class="lc-grid">' + cards + "</div>";
+}
+function printLoginCards(){
+  var pc = document.getElementById("print-cards");
+  if(pc) pc.innerHTML = buildPrintCardsHTML();
+  setPrintMode("printing-cards");
+  window.print();
 }
 
 /* ---------- Tab Soal & Pengaturan ---------- */
 function renderSoalTab(){
   var s = state.settings;
-  var html = teacherTabsHTML();
+  var html = guruHeaderHTML();
   html += '<div class="card"><h2>Pengaturan Ujian</h2>' +
     '<label class="field"><span>Judul ujian</span><input type="text" id="set-title" value="' + esc(s.title) + '"></label>' +
-    '<label class="field"><span>Nama Sekolah (opsional — bila diisi, tampil di layar siswa, hasil, dan rekap nilai)</span><input type="text" id="set-school" value="' + esc(s.school || "") + '" placeholder="cth. SMK Negeri 1 …"></label>' +
     '<div class="grid2">' +
       '<label class="field"><span>Durasi (menit)</span><input type="number" id="set-duration" min="1" max="600" value="' + s.duration + '"></label>' +
       '<label class="field"><span>KKM — nilai minimum lulus (%)</span><input type="number" id="set-kkm" min="0" max="100" value="' + s.kkm + '"></label>' +
@@ -507,10 +704,9 @@ function renderSoalTab(){
     '<label class="switch"><input type="checkbox" id="set-shufo" ' + (s.shuffleOpt ? "checked" : "") + '><span class="track"></span><span>Acak urutan pilihan jawaban</span></label>' +
     '<div class="row" style="margin-top:12px"><button class="btn" onclick="saveSettings()">Simpan Pengaturan</button></div>' +
     '<hr class="sep">' +
-    '<h3>Bagikan Ujian ke Siswa</h3>' +
-    '<p class="small muted">Tombol di bawah mengunduh satu file <span class="kbd">index.html</span> yang sudah berisi soal, pengaturan, dan akun siswa saat ini. Upload file itu ke GitHub Pages (atau hosting statis lain), lalu bagikan alamatnya ke siswa — file statis ringan, bisa dibuka banyak siswa bersamaan.</p>' +
+    '<h3>Export / Import Bank Soal (JSON)</h3>' +
+    '<p class="small muted">Export mengunduh bank soal beserta pengaturan ujian dan akun siswa sebagai file JSON. Import memulihkan data dari file JSON hasil export sebelumnya.</p>' +
     '<div class="row">' +
-      '<button class="btn" onclick="downloadExamFile()">Unduh File Ujian (index.html)</button>' +
       '<button class="btn ghost" onclick="exportBank()">Export Bank Soal (JSON)</button>' +
       '<label class="btn ghost filebtn">Import Bank Soal (JSON)<input type="file" accept=".json,application/json" onchange="importBank(this)"></label>' +
     "</div></div>";
@@ -545,6 +741,41 @@ function renderSoalTab(){
   setHTML(html);
   if(pendingQImport) renderQCSVPreview();
 }
+function onLogoUpload(input){
+  var f = input.files && input.files[0];
+  input.value = "";
+  if(!f) return;
+  if(f.type !== "image/png" && f.type !== "image/jpeg"){
+    toast("Format logo harus PNG atau JPG."); return;
+  }
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var max = 512, w = img.width, h = img.height;
+      if(w > max || h > max){ var r = Math.min(max / w, max / h); w = Math.round(w * r); h = Math.round(h * r); }
+      var dataUrl;
+      if(w === img.width && h === img.height && f.size <= 400000){
+        dataUrl = reader.result;
+      }else{
+        var c = document.createElement("canvas"); c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        dataUrl = f.type === "image/png" ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.9);
+      }
+      state.settings.logo = dataUrl;
+      saveState(); renderSchoolTab();
+      toast("Logo sekolah tersimpan.");
+    };
+    img.onerror = function(){ toast("File gambar tidak bisa dibaca."); };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+}
+function removeLogo(){
+  state.settings.logo = "";
+  saveState(); renderSchoolTab();
+  toast("Logo sekolah dihapus.");
+}
 function saveSettings(){
   var t = document.getElementById("set-title").value.trim();
   var d = parseInt(document.getElementById("set-duration").value, 10);
@@ -553,7 +784,6 @@ function saveSettings(){
   if(isNaN(d) || d < 1){ toast("Durasi harus minimal 1 menit."); return; }
   if(isNaN(k) || k < 0 || k > 100){ toast("KKM harus antara 0–100."); return; }
   state.settings.title = t; state.settings.duration = d; state.settings.kkm = k;
-  state.settings.school = document.getElementById("set-school").value.trim();
   state.settings.shuffleQ = document.getElementById("set-shufq").checked;
   state.settings.shuffleOpt = document.getElementById("set-shufo").checked;
   saveState(); toast("Pengaturan tersimpan."); renderSoalTab();
@@ -703,10 +933,10 @@ function downloadExamFile(){
 var pendingImport = null; // hasil pratinjau CSV: [{username,password,nama,kelas,status,note}]
 
 function renderAccounts(){
-  var html = teacherTabsHTML();
+  var html = adminTabsHTML();
   html += '<div class="card"><h2>Kelola Akun Siswa</h2>' +
     '<p class="small muted">Akun dipakai siswa untuk masuk ujian. Akun tersimpan di perangkat ini dan ikut terbawa saat Export Bank Soal serta saat <b>Unduh File Ujian (index.html)</b>.</p>' +
-    '<div class="alert warn small" style="margin:10px 0">Catatan: Mode Guru terbuka tanpa kata sandi. Daftar akun lengkap (terutama semua kata sandi) sebaiknya <b>tidak dibagikan ke siswa</b> — berikan hanya username dan kata sandi masing-masing siswa.</div>' +
+    '<div class="alert warn small" style="margin:10px 0">Catatan: Mode Admin terbuka tanpa kata sandi. Daftar akun lengkap (terutama semua kata sandi) sebaiknya <b>tidak dibagikan ke siswa</b> — berikan hanya username dan kata sandi masing-masing siswa.</div>' +
     '<div class="row">' +
       '<label class="btn filebtn">Upload Data Siswa (CSV)<input type="file" accept=".csv,text/csv" onchange="onAccountCSV(this)"></label>' +
       '<button class="btn ghost" onclick="downloadTemplateCSV()">Unduh Template CSV</button>' +
@@ -891,21 +1121,68 @@ function rekapSchool(){
   for(var i = 0; i < rekapRows.length; i++){ if(rekapRows[i].sekolah) return rekapRows[i].sekolah; }
   return "";
 }
+function todayInputValue(){
+  var d = new Date();
+  function p(n){ return (n < 10 ? "0" : "") + n; }
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
 function renderRekap(){
-  var html = teacherTabsHTML();
+  var html = adminTabsHTML();
   html += '<div class="card"><h2>Rekap Nilai</h2>' +
-    '<p class="small muted">Pilih file hasil ujian (JSON) yang diunduh siswa dari aplikasi ini — bisa banyak file sekaligus. Tabel rekap bisa diunduh sebagai CSV.</p>' +
-    '<div class="row"><label class="btn filebtn">Pilih File Hasil Siswa (JSON)<input type="file" accept=".json,application/json" multiple onchange="onResultFiles(this)"></label>' +
+    '<p class="small muted">Siswa sekarang mengirim hasil dalam bentuk PDF. Masukkan nilai dari PDF siswa lewat form <b>Tambah Nilai Manual</b> di bawah — barisnya masuk ke tabel yang sama dan ikut terunduh di CSV rekap. Untuk file lama, impor file JSON hasil (format lama) juga masih didukung. Tabel rekap bisa diunduh sebagai CSV.</p>' +
+    '<div class="row"><label class="btn ghost filebtn">Import file JSON hasil (format lama)<input type="file" accept=".json,application/json" multiple onchange="onResultFiles(this)"></label>' +
     (rekapRows.length ? '<button class="btn" onclick="downloadRekapCSV()">Unduh Rekap (CSV)</button>' +
       '<button class="btn ghost" onclick="clearRekap()">Bersihkan Tabel</button>' : "") + "</div>" +
+    '<hr class="sep">' +
+    '<h3>Tambah Nilai Manual</h3>' +
+    '<p class="small muted">Salin data dari kartu hasil PDF yang dikirim siswa, lalu klik <b>Tambah ke Rekap</b>.</p>' +
+    '<div class="grid2">' +
+      '<label class="field"><span>Username</span><input type="text" id="rk-user" autocomplete="off" placeholder="cth. siswa01"></label>' +
+      '<label class="field"><span>Nama siswa</span><input type="text" id="rk-nama" autocomplete="off"></label>' +
+      '<label class="field"><span>Kelas</span><input type="text" id="rk-kelas" autocomplete="off" placeholder="cth. XII RPL 1"></label>' +
+      '<label class="field"><span>Skor (0–100)</span><input type="number" id="rk-skor" min="0" max="100" step="1"></label>' +
+      '<label class="field"><span>Benar (jumlah soal benar)</span><input type="number" id="rk-benar" min="0" step="1"></label>' +
+      '<label class="field"><span>Total soal</span><input type="number" id="rk-total" min="1" step="1"></label>' +
+      '<label class="field"><span>Tanggal ujian</span><input type="date" id="rk-tanggal" value="' + todayInputValue() + '"></label>' +
+    "</div>" +
+    '<div class="row"><button class="btn" onclick="addManualScore()">Tambah ke Rekap</button></div>' +
+    '<hr class="sep">' +
     '<div id="rekap-body">';
   if(rekapRows.length === 0){
-    html += '<div class="alert info">Belum ada hasil yang dimuat. Minta siswa mengunduh hasil mereka (tombol <b>Unduh Hasil Saya</b> di layar hasil) lalu kumpulkan file JSON-nya ke guru.</div>';
+    html += '<div class="alert info">Belum ada hasil yang dimuat. Tambahkan nilai dari PDF siswa lewat form <b>Tambah Nilai Manual</b> di atas, atau impor file JSON hasil (format lama).</div>';
   }else{
     html += rekapTableHTML();
   }
   html += "</div></div>";
   setHTML(html);
+}
+function addManualScore(){
+  var user = document.getElementById("rk-user").value.trim();
+  var nama = document.getElementById("rk-nama").value.trim();
+  var kelas = document.getElementById("rk-kelas").value.trim();
+  var skorRaw = document.getElementById("rk-skor").value.trim();
+  var benarRaw = document.getElementById("rk-benar").value.trim();
+  var totalRaw = document.getElementById("rk-total").value.trim();
+  var tglVal = document.getElementById("rk-tanggal").value;
+  if(!user || !nama || !kelas){ toast("Username, nama siswa, dan kelas wajib diisi."); return; }
+  var skor = parseInt(skorRaw, 10), benar = parseInt(benarRaw, 10), total = parseInt(totalRaw, 10);
+  if(isNaN(skor) || skor < 0 || skor > 100){ toast("Skor harus angka 0–100."); return; }
+  if(isNaN(total) || total < 1){ toast("Total soal harus minimal 1."); return; }
+  if(isNaN(benar) || benar < 0 || benar > total){ toast("Jumlah benar harus antara 0 dan total soal."); return; }
+  var tanggal;
+  if(tglVal && /^\d{4}-\d{2}-\d{2}$/.test(tglVal)){
+    tanggal = new Date(tglVal + "T12:00:00").toISOString();
+  }else{
+    tanggal = new Date().toISOString();
+  }
+  rekapRows.push({
+    username:user, nama:nama, kelas:kelas, sekolah:schoolName(),
+    skor:skor, benar:benar, total:total,
+    waktuDetik:0, tanggal:tanggal,
+    lulus: skor >= state.settings.kkm
+  });
+  renderRekap();
+  toast("Nilai " + nama + " ditambahkan ke rekap.");
 }
 function rekapTableHTML(){
   var sorted = rekapRows.slice().sort(function(a, b){ return String(a.nama).localeCompare(String(b.nama)); });
@@ -1089,7 +1366,7 @@ function enterStudent(){
 function renderStudentLogin(errMsg){
   var noAccounts = state.accounts.length === 0;
   setHTML('<button class="btn ghost sm" onclick="renderHome()">&larr; Kembali</button>' +
-    '<div class="card" style="max-width:520px;margin-left:auto;margin-right:auto"><h2>Masuk — Mode Siswa</h2>' + schoolLineHTML() +
+    '<div class="card" style="max-width:520px;margin-left:auto;margin-right:auto">' + logoCenteredHTML() + '<h2>Masuk — Mode Siswa</h2>' + schoolLineHTML() +
     '<p class="muted">Gunakan username dan password yang diberikan guru Anda.</p>' +
     (noAccounts ? '<div class="alert warn">Admin/guru belum membuat akun siswa untuk ujian ini, jadi belum ada yang bisa masuk. Silakan hubungi guru Anda.</div>' : "") +
     (errMsg ? '<div class="alert err">' + esc(errMsg) + "</div>" : "") +
@@ -1117,7 +1394,7 @@ function doStudentLogin(ev){
 }
 function renderInstructions(){
   var s = state.settings;
-  setHTML('<div class="card" style="max-width:640px;margin-left:auto;margin-right:auto"><h2>' + esc(s.title) + "</h2>" + schoolLineHTML() +
+  setHTML('<div class="card" style="max-width:640px;margin-left:auto;margin-right:auto">' + logoCenteredHTML() + '<h2>' + esc(s.title) + "</h2>" + schoolLineHTML() +
     '<table><tbody>' +
     "<tr><td data-l='Peserta'><b>Peserta</b></td><td>" + esc(currentStudent.nama) + " (" + esc(currentStudent.username) + ")</td></tr>" +
     "<tr><td data-l='Kelas'><b>Kelas</b></td><td>" + esc(currentStudent.kelas) + "</td></tr>" +
@@ -1170,8 +1447,9 @@ function renderExamQuestion(){
   var remain = Math.max(0, Math.round((exam.deadline - Date.now()) / 1000));
 
   var html = '<div class="examhead"><div class="row between">' +
+    '<div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">' + logoHTML("logo-sm") +
     "<div><b>" + esc(currentStudent.nama) + '</b> <span class="muted">(' + esc(currentStudent.username) + ")</span>" +
-    '<div class="small muted">' + (schoolName() ? esc(schoolName()) + " &bull; " : "") + esc(currentStudent.kelas) + " &bull; " + esc(s.title) + "</div></div>" +
+    '<div class="small muted">' + (schoolName() ? esc(schoolName()) + " &bull; " : "") + esc(currentStudent.kelas) + " &bull; " + esc(s.title) + "</div></div></div>" +
     '<div class="timer' + (remain <= 60 ? " low" : "") + '" id="exam-timer">' + fmtTime(remain) + "</div></div>" +
     '<div class="progressbar"><i style="width:' + Math.round(answeredCount() / total * 100) + '%"></i></div>' +
     '<p class="small muted" style="margin:6px 0 0">Soal ' + (pos + 1) + " dari " + total + " &bull; Terjawab " + answeredCount() + " dari " + total + "</p></div>";
@@ -1258,7 +1536,7 @@ function submitExam(auto){
   var skor = total ? Math.round(benar / total * 100) : 0;
   var waktuDetik = Math.min(state.settings.duration * 60, Math.round((Date.now() - exam.startedAt) / 1000));
   var result = {
-    tipe:"hasil-ujian", aplikasi:"Aplikasi Ujian Online — Guru & Siswa", kodeUjian:examCode(),
+    tipe:"hasil-ujian", aplikasi:"Aplikasi Ujian Online — Admin, Guru & Siswa", kodeUjian:examCode(),
     judulUjian:state.settings.title, sekolah:state.settings.school || "",
     username:currentStudent.username, nama:currentStudent.nama, kelas:currentStudent.kelas,
     skor:skor, benar:benar, total:total, kkm:state.settings.kkm, lulus:skor >= state.settings.kkm,
@@ -1270,16 +1548,17 @@ function submitExam(auto){
 }
 function renderResult(){
   var r = exam.result;
-  var html = '<div class="card" style="text-align:center"><p class="muted" style="margin:0">' + esc(r.judulUjian) + "</p>" + (r.sekolah ? '<p class="schoolname" style="margin:4px 0 0">' + esc(r.sekolah) + "</p>" : "") +
+  var html = '<div class="card" style="text-align:center">' + logoCenteredHTML() + '<p class="muted" style="margin:0">' + esc(r.judulUjian) + "</p>" + (r.sekolah ? '<p class="schoolname" style="margin:4px 0 0">' + esc(r.sekolah) + "</p>" : "") +
     '<div class="scorebig" style="margin:10px 0 2px">' + r.skor + "</div>" +
     '<p style="margin:0"><span class="badge ' + (r.lulus ? "ok" : "err") + '" style="font-size:1rem;padding:5px 18px">' + (r.lulus ? "LULUS" : "BELUM LULUS") + "</span></p>" +
     '<p style="margin:12px 0 2px"><b>' + esc(r.nama) + "</b> (" + esc(r.username) + ") &bull; " + esc(r.kelas) + "</p>" +
     '<p class="muted" style="margin:0">Benar ' + r.benar + " dari " + r.total + " soal &bull; KKM " + r.kkm + "% &bull; Waktu pengerjaan " + fmtDur(r.waktuDetik) + "</p>" +
     '<div class="row" style="justify-content:center;margin-top:18px">' +
-      '<button class="btn" onclick="downloadMyResult()">Unduh Hasil Saya (JSON)</button>' +
+      '<button class="btn" onclick="printMyResult()">Unduh Hasil (PDF)</button>' +
       '<a class="btn ghost" target="_blank" rel="noopener" href="' + waLink(r) + '">Kirim via WhatsApp</a>' +
     "</div>" +
-    '<p class="small muted">Unduh hasil Anda lalu kirimkan file-nya ke guru agar nilai masuk rekap.</p></div>';
+    '<p class="small muted">Unduh hasil Anda sebagai PDF lalu kirimkan file-nya ke guru agar nilai masuk rekap.</p>' +
+    '<p class="small muted">Klik tombol lalu pilih Save as PDF / Simpan sebagai PDF</p></div>';
 
   html += '<div class="card"><h2>Pembahasan</h2>' +
     exam.order.map(function(it, i){
@@ -1304,12 +1583,57 @@ function renderResult(){
     '<hr class="sep"><div class="row"><button class="btn ghost" onclick="renderHome()">Kembali ke Layar Awal</button></div></div>' +
     creditHTML();
   setHTML(html);
+  setPrintMode("printing-result");
+  var ps = document.getElementById("print-sheet");
+  if(ps) ps.innerHTML = buildPrintSheetHTML(r);
 }
-function downloadMyResult(){
-  var r = exam.result;
-  var name = "hasil-" + r.kodeUjian + "-" + r.username + ".json";
-  downloadFile(name, JSON.stringify(r, null, 2), "application/json");
-  toast("File hasil diunduh. Kirimkan file ini ke guru Anda.");
+function answerLabel(it, q, origIdx){
+  if(origIdx === null || origIdx === undefined) return "Tidak dijawab";
+  var disp = it.opts.indexOf(origIdx);
+  var letter = disp >= 0 ? LETTERS[disp] : "?";
+  return letter + " — " + q.options[origIdx];
+}
+function buildPrintSheetHTML(r){
+  var rows = exam.order.map(function(it, i){
+    var q = state.questions[it.qi];
+    var j = r.jawaban[i];
+    return "<tr><td>" + (i + 1) + "</td><td>" + esc(answerLabel(it, q, j.pilihanIndex)) + "</td><td>" +
+      esc(answerLabel(it, q, q.answer)) + "</td><td>" + (j.benar ? "Benar" : "Salah") + "</td></tr>";
+  }).join("");
+  var expls = exam.order.map(function(it, i){
+    var q = state.questions[it.qi];
+    if(!q.explanation) return "";
+    return '<p class="ps-expl"><b>Soal ' + (i + 1) + ":</b> " + esc(q.explanation) + "</p>";
+  }).join("");
+  var psLogo = schoolLogo();
+  return (psLogo ? '<img class="ps-logo" src="' + psLogo + '" alt="Logo sekolah">' : "") +
+    (r.sekolah ? '<p class="ps-school">' + esc(r.sekolah) + "</p>" : "") +
+    '<p class="ps-title">' + esc(r.judulUjian) + "</p>" +
+    '<p class="ps-doc">Kartu Hasil Ujian</p>' +
+    '<hr class="ps-rule">' +
+    '<table class="ps-meta"><tbody>' +
+      "<tr><td>Nama siswa</td><td>" + esc(r.nama) + "</td></tr>" +
+      "<tr><td>Username</td><td>" + esc(r.username) + "</td></tr>" +
+      "<tr><td>Kelas</td><td>" + esc(r.kelas) + "</td></tr>" +
+      "<tr><td>Kode ujian</td><td>" + esc(r.kodeUjian) + "</td></tr>" +
+      "<tr><td>Tanggal ujian</td><td>" + esc(fmtDate(r.tanggal)) + "</td></tr>" +
+      "<tr><td>Waktu pengerjaan</td><td>" + esc(fmtDur(r.waktuDetik)) + "</td></tr>" +
+      "<tr><td>KKM</td><td>" + r.kkm + "%</td></tr>" +
+      "<tr><td>Benar / Total soal</td><td>" + r.benar + " dari " + r.total + " soal</td></tr>" +
+    "</tbody></table>" +
+    '<div class="ps-score ps-avoid"><div class="ps-scorebig">' + r.skor + '</div>' +
+    '<span class="ps-badge ' + (r.lulus ? "ok" : "err") + '">' + (r.lulus ? "LULUS" : "BELUM LULUS") + "</span></div>" +
+    '<h3>Rincian Jawaban</h3>' +
+    '<table><thead><tr><th style="width:8%">No</th><th>Jawaban Siswa</th><th>Kunci</th><th style="width:16%">Benar/Salah</th></tr></thead><tbody>' +
+    rows + "</tbody></table>" +
+    (expls ? '<h3>Pembahasan</h3>' + expls : "") +
+    '<p style="font-size:9pt;color:#555;margin-top:18px">Dicetak dari Aplikasi Ujian Online — simpan file PDF ini dan kirimkan ke guru Anda.</p>';
+}
+function printMyResult(){
+  var ps = document.getElementById("print-sheet");
+  if(ps && !ps.innerHTML && exam && exam.result) ps.innerHTML = buildPrintSheetHTML(exam.result);
+  setPrintMode("printing-result");
+  window.print();
 }
 function waLink(r){
   var text = "Hasil Ujian — " + r.judulUjian + "\n" +
