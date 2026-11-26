@@ -258,7 +258,8 @@
         "Kelas A",
         "Kelas B",
         "Kelas C",
-        "Kelas D"
+        "Kelas D",
+        "Kelas E"
       ],
       "answer": 2,
       "image": null,
@@ -271,7 +272,8 @@
         "255.0.0.0",
         "255.255.0.0",
         "255.255.255.0",
-        "255.255.255.255"
+        "255.255.255.255",
+        "255.255.255.128"
       ],
       "answer": 2,
       "image": null,
@@ -284,7 +286,8 @@
         "Bus",
         "Star",
         "Ring",
-        "Mesh"
+        "Mesh",
+        "Tree"
       ],
       "answer": 1,
       "image": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='220' viewBox='0 0 320 220'><rect width='320' height='220' fill='%23ffffff'/><g stroke='%230b6e4f' stroke-width='2'><line x1='160' y1='110' x2='52' y2='37'/><line x1='160' y1='110' x2='268' y2='37'/><line x1='160' y1='110' x2='52' y2='183'/><line x1='160' y1='110' x2='268' y2='183'/></g><g fill='%23e2f1e9' stroke='%230b6e4f' stroke-width='2'><rect x='28' y='20' width='48' height='34' rx='3'/><rect x='244' y='20' width='48' height='34' rx='3'/><rect x='28' y='166' width='48' height='34' rx='3'/><rect x='244' y='166' width='48' height='34' rx='3'/></g><g stroke='%230b6e4f' stroke-width='2'><line x1='52' y1='54' x2='52' y2='62'/><line x1='42' y1='62' x2='62' y2='62'/><line x1='268' y1='54' x2='268' y2='62'/><line x1='258' y1='62' x2='278' y2='62'/><line x1='52' y1='200' x2='52' y2='208'/><line x1='42' y1='208' x2='62' y2='208'/><line x1='268' y1='200' x2='268' y2='208'/><line x1='258' y1='208' x2='278' y2='208'/></g><rect x='116' y='92' width='88' height='36' rx='6' fill='%230b6e4f'/><text x='160' y='116' font-family='sans-serif' font-size='15' font-weight='bold' fill='%23ffffff' text-anchor='middle'>Switch</text></svg>",
@@ -297,7 +300,8 @@
         "Application",
         "Transport",
         "Network",
-        "Physical"
+        "Physical",
+        "Session"
       ],
       "answer": 3,
       "image": null,
@@ -310,7 +314,8 @@
         "RAM",
         "CPU (Prosesor)",
         "Hard disk",
-        "VGA"
+        "VGA",
+        "Monitor"
       ],
       "answer": 1,
       "image": null,
@@ -323,7 +328,8 @@
         "Windows 11",
         "macOS",
         "Linux",
-        "iOS"
+        "iOS",
+        "Windows Server"
       ],
       "answer": 2,
       "image": null,
@@ -336,7 +342,8 @@
         "Integer",
         "String",
         "Boolean",
-        "Float"
+        "Float",
+        "Char"
       ],
       "answer": 2,
       "image": null,
@@ -349,7 +356,8 @@
         "Perulangan",
         "Percabangan",
         "Fungsi",
-        "Array"
+        "Array",
+        "Variabel"
       ],
       "answer": 1,
       "image": null,
@@ -362,7 +370,8 @@
         "Virus",
         "Phishing",
         "DDoS",
-        "Sniffing"
+        "Sniffing",
+        "Ransomware"
       ],
       "answer": 1,
       "image": null,
@@ -375,7 +384,8 @@
         "5 cm",
         "6 cm",
         "7 cm",
-        "$\\sqrt{7}$ cm"
+        "$\\sqrt{7}$ cm",
+        "25 cm"
       ],
       "answer": 0,
       "image": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='170' viewBox='0 0 220 170'><rect width='220' height='170' fill='%23ffffff'/><polygon points='40,20 40,140 180,140' fill='%23e2f1e9' stroke='%230b6e4f' stroke-width='3'/><polyline points='40,122 58,122 58,140' fill='none' stroke='%230b6e4f' stroke-width='2'/><text x='2' y='85' font-family='sans-serif' font-size='15' fill='%2315201b'>3 cm</text><text x='95' y='162' font-family='sans-serif' font-size='15' fill='%2315201b'>4 cm</text><text x='122' y='78' font-family='sans-serif' font-size='17' font-weight='bold' fill='%23b3261e'>?</text></svg>",
@@ -441,9 +451,10 @@ function normalizeState(s){
   }
   if(Array.isArray(s.questions)){
     d.questions = s.questions.filter(function(q){ return q && typeof q.text === "string" && Array.isArray(q.options); }).map(function(q,i){
-      var opts = q.options.slice(0,4).map(function(o){ return String(o == null ? "" : o); });
+      var opts = q.options.slice(0,5).map(function(o){ return String(o == null ? "" : o); });
       while(opts.length < 4) opts.push("");
-      var ans = parseInt(q.answer,10); if(isNaN(ans) || ans < 0 || ans > 3) ans = 0;
+      if(opts.length > 4 && opts[4] === "") opts.pop();
+      var ans = parseInt(q.answer,10); if(isNaN(ans) || ans < 0 || ans > 4 || ans >= opts.length) ans = 0;
       return { id: q.id || ("q" + (i+1) + "_" + Math.random().toString(36).slice(2,7)), text:q.text, options:opts, answer:ans,
                image:(typeof q.image === "string" && q.image) ? q.image : null,
                explanation:(typeof q.explanation === "string") ? q.explanation : "" };
@@ -478,7 +489,7 @@ function saveState(silent){
 
 /* ================= Utils ================= */
 var app = document.getElementById("app");
-var LETTERS = ["A","B","C","D"];
+var LETTERS = ["A","B","C","D","E"];
 function esc(s){
   return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
     return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
@@ -833,7 +844,7 @@ function renderSoalTab(){
       '<button class="btn ghost" onclick="downloadTemplateSoalCSV()">Unduh Template Soal (CSV)</button>' +
       '<button class="btn ghost" onclick="downloadBankCSV()">Unduh Bank Soal (CSV)</button>' +
     "</div>" +
-    '<p class="small muted">Format CSV soal: header <code>no,soal,a,b,c,d,kunci,gambar</code> (urutan kolom bebas). Kolom <code>gambar</code> boleh dikosongkan, atau diisi URL gambar yang sudah di-host. File Excel bisa disimpan sebagai CSV lewat <i>Save As → CSV UTF-8</i> lalu di-upload di sini; teks panjang yang mengandung koma harus berada dalam tanda kutip (Excel menanganinya otomatis saat Save As CSV).</p>' +
+    '<p class="small muted">Format CSV soal: header <code>no,soal,a,b,c,d,e,kunci,gambar</code> (urutan kolom bebas). Kolom <code>e</code> adalah pilihan kelima (opsional — kosongkan bila soal hanya punya 4 pilihan; kunci boleh A–E dan harus menunjuk ke pilihan yang terisi). Kolom <code>gambar</code> boleh dikosongkan, atau diisi URL gambar yang sudah di-host. File Excel bisa disimpan sebagai CSV lewat <i>Save As → CSV UTF-8</i> lalu di-upload di sini; teks panjang yang mengandung koma harus berada dalam tanda kutip (Excel menanganinya otomatis saat Save As CSV).</p>' +
     '<div id="soal-csv-preview"></div>';
 
   if(editingId !== null) html += questionFormHTML();
@@ -922,11 +933,13 @@ function saveSettings(){
   saveState(); toast("Pengaturan tersimpan."); renderSoalTab();
 }
 function questionFormHTML(){
-  var q = editingId === "baru" ? { text:"", options:["","","",""], answer:0, explanation:"" }
+  var q = editingId === "baru" ? { text:"", options:["","","","",""], answer:0, explanation:"" }
                                : state.questions.find(function(x){ return x.id === editingId; });
   if(!q) return "";
-  var opts = q.options.map(function(o, i){
-    return '<label class="field"><span>Pilihan ' + LETTERS[i] + (i === q.answer ? ' — kunci jawaban' : "") + '</span>' +
+  var formOpts = q.options.slice();
+  while(formOpts.length < 5) formOpts.push("");
+  var opts = formOpts.map(function(o, i){
+    return '<label class="field"><span>Pilihan ' + LETTERS[i] + (i === 4 ? " (opsional — boleh dikosongkan)" : "") + (i === q.answer ? ' — kunci jawaban' : "") + '</span>' +
       '<input type="text" id="qf-opt' + i + '" value="' + esc(o) + '" oninput="updateQPreview()"></label>';
   }).join("");
   return '<div class="card flat" style="border:1.5px solid var(--primary);margin:14px 0"><h3>' + (editingId === "baru" ? "Tambah Soal Baru" : "Edit Soal") + "</h3>" +
@@ -961,7 +974,7 @@ function updateQPreview(){
   var t = document.getElementById("qf-text").value;
   var ans = parseInt(document.getElementById("qf-answer").value, 10);
   var html = "<p style='margin-top:0'><b>" + esc(t || "(teks soal kosong)") + "</b></p>";
-  for(var i = 0; i < 4; i++){
+  for(var i = 0; i < 5; i++){
     var o = document.getElementById("qf-opt" + i).value;
     html += "<p style='margin:2px 0'>" + LETTERS[i] + ". " + esc(o) + (i === ans ? ' <span class="badge ok">Kunci</span>' : "") + "</p>";
   }
@@ -999,11 +1012,17 @@ function removeQuestionImage(){
 }
 function saveQuestion(){
   var text = document.getElementById("qf-text").value.trim();
-  var opts = [0,1,2,3].map(function(i){ return document.getElementById("qf-opt" + i).value.trim(); });
-  var ans = parseInt(document.getElementById("qf-answer").value, 10);
+  var rawOpts = [0,1,2,3,4].map(function(i){ return document.getElementById("qf-opt" + i).value.trim(); });
+  var rawAns = parseInt(document.getElementById("qf-answer").value, 10);
   var expl = document.getElementById("qf-expl").value.trim();
   if(!text){ toast("Teks soal tidak boleh kosong."); return; }
-  if(opts.some(function(o){ return !o; })){ toast("Keempat pilihan jawaban harus diisi."); return; }
+  var pairs = rawOpts.map(function(o, i){ return { text:o, orig:i }; }).filter(function(p){ return p.text !== ""; });
+  if(pairs.length < 4){ toast("Soal harus memiliki minimal 4 pilihan terisi (pilihan yang kosong akan diabaikan; pilihan E boleh dikosongkan)."); return; }
+  var ansPos = -1;
+  pairs.forEach(function(p, pi){ if(p.orig === rawAns) ansPos = pi; });
+  if(ansPos === -1){ toast("Kunci jawaban harus menunjuk ke pilihan yang terisi."); return; }
+  var opts = pairs.map(function(p){ return p.text; });
+  var ans = ansPos;
   if(editingId === "baru"){
     state.questions.push({ id:"q" + Date.now().toString(36), text:text, options:opts, answer:ans, image:pendingImage, explanation:expl });
     toast("Soal baru ditambahkan.");
@@ -1387,16 +1406,16 @@ function onQuestionCSV(input){
       if(rows.length < 1) throw new Error("kosong");
       var header = rows[0].map(function(h){ return h.trim().toLowerCase(); });
       var iNo = header.indexOf("no"), iSoal = header.indexOf("soal"),
-          iA = header.indexOf("a"), iB = header.indexOf("b"), iC = header.indexOf("c"), iD = header.indexOf("d"),
+          iA = header.indexOf("a"), iB = header.indexOf("b"), iC = header.indexOf("c"), iD = header.indexOf("d"), iE = header.indexOf("e"),
           iKunci = header.indexOf("kunci"), iGambar = header.indexOf("gambar");
-      if(iSoal === -1 || iKunci === -1){ toast("Header CSV tidak lengkap. Pastikan ada kolom: no, soal, a, b, c, d, kunci, gambar."); return; }
+      if(iSoal === -1 || iKunci === -1){ toast("Header CSV tidak lengkap. Pastikan ada kolom: no, soal, a, b, c, d, e, kunci, gambar."); return; }
       function cell(row, idx){ return idx === -1 ? "" : String(row[idx] == null ? "" : row[idx]).trim(); }
       pendingQImport = [];
       for(var r = 1; r < rows.length; r++){
         var row = rows[r];
         var no = cell(row, iNo) || String(r);
         var text = cell(row, iSoal);
-        var opts = [cell(row, iA), cell(row, iB), cell(row, iC), cell(row, iD)];
+        var opts = [cell(row, iA), cell(row, iB), cell(row, iC), cell(row, iD), cell(row, iE)];
         var kunciRaw = cell(row, iKunci).toUpperCase();
         var gambar = cell(row, iGambar);
         if(!text){
@@ -1413,7 +1432,14 @@ function onQuestionCSV(input){
           pendingQImport.push({ no:no, text:text, options:opts, answer:-1, image:null, status:"skip", note:"Dilewati — kunci tidak valid (" + (kunciRaw || "kosong") + ")" });
           continue;
         }
-        pendingQImport.push({ no:no, text:text, options:opts, answer:ans, image:gambar ? gambar : null, status:"ok", note:"OK" });
+        if(opts[ans] === ""){
+          pendingQImport.push({ no:no, text:text, options:opts, answer:-1, image:null, status:"skip", note:"Dilewati — kunci menunjuk pilihan yang kosong" });
+          continue;
+        }
+        var pairs = opts.map(function(o, oi){ return { text:o, orig:oi }; }).filter(function(p){ return p.text !== ""; });
+        var ansPos = -1;
+        pairs.forEach(function(p, pi){ if(p.orig === ans) ansPos = pi; });
+        pendingQImport.push({ no:no, text:text, options:pairs.map(function(p){ return p.text; }), answer:ansPos, image:gambar ? gambar : null, status:"ok", note:"OK" });
       }
       renderQCSVPreview();
       var okCount = pendingQImport.filter(function(p){ return p.status === "ok"; }).length;
@@ -1469,17 +1495,18 @@ function cancelQImport(){
   var wrap = document.getElementById("soal-csv-preview"); if(wrap) wrap.innerHTML = "";
 }
 function downloadTemplateSoalCSV(){
-  var csv = "\uFEFFno,soal,a,b,c,d,kunci,gambar\n" +
-    "1,Ibu kota Provinsi Jawa Timur adalah …,Semarang,Bandung,Surabaya,Malang,C,\n" +
-    '2,"Hasil dari $\\int 2x\\,dx$ adalah …",$2x^2 + C$,$x^2 + C$,$2 + C$,$x + C$,B,\n' +
-    "3,Perhatikan gambar pada tautan. Panjang sisi miring segitiga siku-siku tersebut adalah …,5 cm,6 cm,7 cm,8 cm,A,https://example.com/gambar-segitiga.png\n";
+  var csv = "\uFEFFno,soal,a,b,c,d,e,kunci,gambar\n" +
+    "1,Ibu kota Provinsi Jawa Timur adalah …,Semarang,Bandung,Surabaya,Malang,Yogyakarta,C,\n" +
+    '2,"Hasil dari $\\int 2x\\,dx$ adalah …",$2x^2 + C$,$x^2 + C$,$2 + C$,$x + C$,$4x + C$,B,\n' +
+    "3,Berikut ini yang BUKAN merupakan perangkat keras komputer adalah …,Monitor,Keyboard,Mouse,Printer,Microsoft Word,E,\n" +
+    "4,Perhatikan gambar pada tautan. Panjang sisi miring segitiga siku-siku tersebut adalah …,5 cm,6 cm,7 cm,8 cm,9 cm,A,https://example.com/gambar-segitiga.png\n";
   downloadFile("template-soal.csv", csv, "text/csv");
 }
 function downloadBankCSV(){
-  var lines = ["no,soal,a,b,c,d,kunci,gambar"];
+  var lines = ["no,soal,a,b,c,d,e,kunci,gambar"];
   state.questions.forEach(function(q, i){
     var gambar = q.image && q.image.indexOf("http") === 0 ? q.image : "";
-    lines.push([i + 1, q.text, q.options[0], q.options[1], q.options[2], q.options[3], LETTERS[q.answer], gambar].map(csvCell).join(","));
+    lines.push([i + 1, q.text, q.options[0] || "", q.options[1] || "", q.options[2] || "", q.options[3] || "", q.options[4] || "", LETTERS[q.answer], gambar].map(csvCell).join(","));
   });
   downloadFile("bank-soal.csv", "\uFEFF" + lines.join("\n") + "\n", "text/csv");
   toast("Bank soal diunduh sebagai CSV.");
@@ -1548,7 +1575,7 @@ function renderInstructions(){
 }
 function startExam(){
   var order = state.questions.map(function(q, i){
-    var opts = [0,1,2,3];
+    var opts = q.options.map(function(o, oi){ return oi; });
     if(state.settings.shuffleOpt) opts = shuffleArr(opts);
     return { qi:i, opts:opts };
   });
