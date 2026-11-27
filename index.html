@@ -631,7 +631,7 @@ function renderHome(){
     "<p class='muted'>Pilih mode untuk memulai. Admin mengelola data siswa dan pengaturan sekolah, guru menyiapkan soal dan mengatur ujian, siswa masuk dengan akun yang diberikan lalu mengerjakan ujian.</p>" +
     '<div class="roles">' +
       '<button class="role" onclick="renderRoleLogin(\'admin\')"><div class="rt">Mode Admin</div><div class="rd">Masuk dengan akun admin untuk mengelola akun siswa (tambah &amp; upload CSV), pengaturan sekolah (nama + logo), kartu login siswa, rekap nilai, dan unduh file ujian.</div></button>' +
-      '<button class="role" onclick="renderRoleLogin(\'guru\')"><div class="rt">Mode Guru</div><div class="rd">Masuk dengan akun guru untuk membuat &amp; edit soal (gambar + rumus matematika), mengatur ujian, dan upload soal lewat template CSV.</div></button>' +
+      '<button class="role" onclick="renderRoleLogin(\'guru\')"><div class="rt">Mode Guru</div><div class="rd">Masuk dengan akun guru untuk membuat &amp; edit soal (gambar + rumus matematika), mengatur ujian, dan upload soal lewat template CSV atau teks (ExamView).</div></button>' +
       '<button class="role" onclick="enterStudent()"><div class="rt">Mode Siswa</div><div class="rd">Masuk dengan username &amp; password dari guru, kerjakan ujian, dan lihat hasil serta pembahasan.</div></button>' +
     "</div>" +
     '<div class="card flat"><h3>' + esc(state.settings.title) + '</h3>' +
@@ -842,9 +842,16 @@ function renderSoalTab(){
     '<div class="row">' +
       '<label class="btn ghost filebtn">Upload Soal (CSV)<input type="file" accept=".csv,text/csv" onchange="onQuestionCSV(this)"></label>' +
       '<button class="btn ghost" onclick="downloadTemplateSoalCSV()">Unduh Template Soal (CSV)</button>' +
+      '<label class="btn ghost filebtn">Upload Soal (Teks / ExamView)<input type="file" accept=".txt,text/plain" onchange="onQuestionTextFile(this)"></label>' +
+      '<button class="btn ghost" onclick="downloadTemplateSoalTeks()">Unduh Template Soal (Teks)</button>' +
       '<button class="btn ghost" onclick="downloadBankCSV()">Unduh Bank Soal (CSV)</button>' +
     "</div>" +
-    '<p class="small muted">Format CSV soal: header <code>no,soal,a,b,c,d,e,kunci,gambar</code> (urutan kolom bebas). Kolom <code>e</code> adalah pilihan kelima (opsional — kosongkan bila soal hanya punya 4 pilihan; kunci boleh A–E dan harus menunjuk ke pilihan yang terisi). Kolom <code>gambar</code> boleh dikosongkan, atau diisi URL gambar yang sudah di-host. File Excel bisa disimpan sebagai CSV lewat <i>Save As → CSV UTF-8</i> lalu di-upload di sini; teks panjang yang mengandung koma harus berada dalam tanda kutip (Excel menanganinya otomatis saat Save As CSV).</p>' +
+    '<p class="small muted"><b>Dua cara upload soal:</b> (1) <b>CSV</b> — file spreadsheet dengan header <code>no,soal,a,b,c,d,e,kunci,gambar</code> (urutan kolom bebas). Kolom <code>e</code> adalah pilihan kelima (opsional; kunci boleh A–E dan harus menunjuk ke pilihan yang terisi). Kolom <code>gambar</code> boleh dikosongkan, atau diisi URL gambar yang sudah di-host. File Excel bisa disimpan sebagai CSV lewat <i>Save As → CSV UTF-8</i> lalu di-upload di sini; teks panjang yang mengandung koma harus berada dalam tanda kutip (Excel menanganinya otomatis saat Save As CSV). (2) <b>Teks / ExamView</b> — file <code>.txt</code> biasa atau tempel langsung di bawah: satu soal satu blok dipisah baris kosong, pilihan diawali <code>a.</code>–<code>e.</code>, kunci ditulis <code>ANS: c</code>, penjelasan dengan <code>Penjelasan:</code>, gambar dengan <code>Gambar:</code> + URL. Baris yang diawali <code>#</code> adalah komentar dan diabaikan. Rumus LaTeX <code>$...$</code> tetap bisa dipakai di soal, pilihan, dan penjelasan.</p>' +
+    '<label class="field"><span>Tempel Soal (Teks) — format ExamView / Aiken</span>' +
+    '<textarea id="soal-teks-input" style="min-height:11rem" placeholder="1. Ibu kota Provinsi Jawa Timur adalah …&#10;a. Semarang&#10;b. Bandung&#10;c. Surabaya&#10;d. Malang&#10;ANS: c"></textarea></label>' +
+    '<div class="row"><button class="btn" onclick="previewTextQuestions()">Pratinjau Teks</button>' +
+    '<button class="btn ghost" onclick="clearTextInput()">Bersihkan Teks</button></div>' +
+    '<div class="previewbox" style="margin-top:12px"><b>Panduan cepat — contoh mini format teks:</b><pre style="white-space:pre-wrap;margin:6px 0 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem">1. Ibu kota Provinsi Jawa Timur adalah …\na. Semarang\nb. Bandung\nc. Surabaya\nd. Malang\nANS: c\n\n2. Hasil dari $x^2 + 3x$ untuk $x = 2$ adalah …\na. 6\nb. 10\nc. 12\nd. 14\nANS: b\nPenjelasan: $2^2 + 3(2) = 4 + 6 = 10$.</pre></div>' +
     '<div id="soal-csv-preview"></div>';
 
   if(editingId !== null) html += questionFormHTML();
@@ -1454,10 +1461,16 @@ function renderQCSVPreview(){
   var okCount = pendingQImport.filter(function(p){ return p.status === "ok"; }).length;
   var html = '<hr class="sep"><h3>Pratinjau Upload Soal</h3>' +
     "<p><b>" + okCount + "</b> dari " + pendingQImport.length + " baris soal akan diimpor.</p>" +
-    '<div class="tblwrap"><table><thead><tr><th>No</th><th>Soal</th><th>Kunci</th><th>Status</th></tr></thead><tbody>' +
+    '<div class="tblwrap"><table><thead><tr><th>No</th><th>Soal</th><th>Pilihan A–E</th><th>Kunci</th><th>Status</th></tr></thead><tbody>' +
     pendingQImport.map(function(p){
       var potongan = p.text.length > 90 ? p.text.slice(0, 90) + "…" : p.text;
+      var optsShort = (p.options || []).map(function(o, oi){
+        var t = String(o || "");
+        if(t.length > 28) t = t.slice(0, 28) + "…";
+        return LETTERS[oi] + ". " + t;
+      }).filter(function(s){ return s.length > 3; }).join(" | ");
       return "<tr><td data-l='No'>" + esc(p.no) + "</td><td data-l='Soal'>" + esc(potongan || "—") + "</td>" +
+        "<td data-l='Pilihan A–E' class='small'>" + esc(optsShort || "—") + "</td>" +
         "<td data-l='Kunci'>" + (p.answer >= 0 ? LETTERS[p.answer] : "—") + "</td>" +
         "<td data-l='Status'>" + (p.status === "ok" ? '<span class="badge ok">OK</span>' : '<span class="badge warn">' + esc(p.note) + "</span>") + "</td></tr>";
     }).join("") + "</tbody></table></div>" +
@@ -1470,7 +1483,7 @@ function renderQCSVPreview(){
 }
 function importedQuestions(){
   return pendingQImport.filter(function(p){ return p.status === "ok"; }).map(function(p, i){
-    return { id:"q" + Date.now().toString(36) + "i" + i, text:p.text, options:p.options, answer:p.answer, image:p.image, explanation:"" };
+    return { id:"q" + Date.now().toString(36) + "i" + i, text:p.text, options:p.options, answer:p.answer, image:p.image, explanation:(p.explanation || "") };
   });
 }
 function importQuestionsAppend(){
@@ -1501,6 +1514,142 @@ function downloadTemplateSoalCSV(){
     "3,Berikut ini yang BUKAN merupakan perangkat keras komputer adalah …,Monitor,Keyboard,Mouse,Printer,Microsoft Word,E,\n" +
     "4,Perhatikan gambar pada tautan. Panjang sisi miring segitiga siku-siku tersebut adalah …,5 cm,6 cm,7 cm,8 cm,9 cm,A,https://example.com/gambar-segitiga.png\n";
   downloadFile("template-soal.csv", csv, "text/csv");
+}
+
+/* ---------- Upload Soal (Teks / ExamView) ---------- */
+var TEXT_TEMPLATE = [
+  "# Template Soal — Format Teks (gaya ExamView / Aiken)",
+  "# =====================================================",
+  "# CARA PAKAI:",
+  "# - Satu soal = satu blok, pisahkan antar soal dengan SATU BARIS KOSONG.",
+  "# - Baris soal: tulis teks soal. Boleh diawali nomor, contoh: 1. atau 1)",
+  "# - Pilihan: satu baris per pilihan, diawali huruf + titik/kurung, contoh: a. Teks pilihan",
+  "#   Minimal 4 pilihan (a-d), pilihan e opsional.",
+  "# - Kunci: baris ANS: c  (boleh juga ANSWER: C / Kunci: C / Jawaban: C)",
+  "# - Penjelasan (opsional): baris Penjelasan: ... (boleh juga EXP: / Explanation:)",
+  "# - Gambar (opsional): baris Gambar: https://... (URL gambar yang sudah di-host)",
+  "# - Baris yang diawali # adalah komentar dan diabaikan.",
+  "# - Rumus matematika: tulis dengan LaTeX, contoh $x^2$ atau $$\\frac{a}{b}$$",
+  "# - Soal yang tidak punya kunci, kuncinya menunjuk pilihan kosong, atau",
+  "#   pilihannya kurang dari 4 akan dilewati saat pratinjau (dengan alasan).",
+  "",
+  "1. Berikut ini yang BUKAN merupakan perangkat keras komputer adalah …",
+  "a. Monitor",
+  "b. Keyboard",
+  "c. Mouse",
+  "d. Printer",
+  "e. Microsoft Word",
+  "ANS: e",
+  "",
+  "2. Hasil dari $\\int 2x\\,dx$ adalah …",
+  "a. $2x^2 + C$",
+  "b. $x^2 + C$",
+  "c. $2 + C$",
+  "d. $x + C$",
+  "e. $4x + C$",
+  "ANS: b",
+  "",
+  "3. Perhatikan gambar segitiga siku-siku dengan sisi tegak 3 cm dan 4 cm. Panjang sisi miring (hipotenusa) segitiga tersebut adalah …",
+  "a. 5 cm",
+  "b. 6 cm",
+  "c. 7 cm",
+  "d. 8 cm",
+  "e. 9 cm",
+  "ANS: a",
+  "Penjelasan: Teorema Pythagoras: sisi miring $= \\sqrt{3^2 + 4^2} = \\sqrt{25} = 5$ cm.",
+  "Gambar: https://example.com/gambar-segitiga.png",
+  ""
+].join("\n");
+
+/* Parser format teks gaya ExamView/Aiken (toleran).
+   Mengembalikan array item dengan bentuk yang sama seperti pratinjau CSV:
+   { no, text, options, answer, image, explanation, status:"ok"|"skip", note } */
+function parseTextQuestions(text){
+  text = String(text || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  var blocks = text.split(/\n\s*\n/);
+  var results = [];
+  var qNo = 0;
+  blocks.forEach(function(block){
+    var lines = block.split("\n").map(function(l){ return l.trim(); })
+      .filter(function(l){ return l !== "" && l.charAt(0) !== "#"; });
+    if(lines.length === 0) return; // blok kosong / hanya komentar
+    qNo++;
+    var qText = "", opts = ["", "", "", "", ""], keyIdx = -1, expl = "", img = "";
+    var mode = "q"; // q | opt | expl | key
+    var lastOpt = -1;
+    lines.forEach(function(line){
+      var m;
+      if((m = line.match(/^(?:ANS|ANSWER|KUNCI|JAWABAN)\s*:\s*([A-Ea-e])\.?\s*$/))){
+        keyIdx = m[1].toUpperCase().charCodeAt(0) - 65; mode = "key"; return;
+      }
+      if((m = line.match(/^(?:PENJELASAN|EXP|EXPLANATION)\s*:\s*(.*)$/i))){
+        expl = m[1].trim(); mode = "expl"; return;
+      }
+      if((m = line.match(/^(?:GAMBAR|IMAGE)\s*:\s*(.+)$/i))){
+        img = m[1].trim(); mode = "key"; return;
+      }
+      if((m = line.match(/^([A-Ea-e])[\.\)]\s+(.*)$/))){
+        var oi = m[1].toUpperCase().charCodeAt(0) - 65;
+        opts[oi] = m[2].trim(); lastOpt = oi; mode = "opt"; return;
+      }
+      // Baris lanjutan: gabung ke bagian terakhir (soal / pilihan / penjelasan).
+      if(mode === "opt" && lastOpt >= 0){ opts[lastOpt] += " " + line; }
+      else if(mode === "expl"){ expl += " " + line; }
+      else if(qText){ qText += " " + line; }
+      else { qText = line.replace(/^\d+[\.\)]\s*/, ""); }
+    });
+    var filled = opts.filter(function(o){ return o !== ""; }).length;
+    if(!qText){
+      results.push({ no:String(qNo), text:"", options:opts, answer:-1, image:null, explanation:expl, status:"skip", note:"Dilewati — teks soal kosong" });
+      return;
+    }
+    if(filled < 4){
+      results.push({ no:String(qNo), text:qText, options:opts, answer:-1, image:img || null, explanation:expl, status:"skip", note:"Dilewati — pilihan kurang dari 4 (hanya " + filled + " terisi)" });
+      return;
+    }
+    if(keyIdx === -1){
+      results.push({ no:String(qNo), text:qText, options:opts, answer:-1, image:img || null, explanation:expl, status:"skip", note:"Dilewati — kunci jawaban tidak ditemukan (tulis baris ANS: …)" });
+      return;
+    }
+    if(opts[keyIdx] === ""){
+      results.push({ no:String(qNo), text:qText, options:opts, answer:-1, image:img || null, explanation:expl, status:"skip", note:"Dilewati — kunci " + LETTERS[keyIdx] + " menunjuk pilihan yang kosong" });
+      return;
+    }
+    var pairs = opts.map(function(o, oi){ return { text:o, orig:oi }; }).filter(function(p){ return p.text !== ""; });
+    var ansPos = -1;
+    pairs.forEach(function(p, pi){ if(p.orig === keyIdx) ansPos = pi; });
+    results.push({ no:String(qNo), text:qText, options:pairs.map(function(p){ return p.text; }), answer:ansPos, image:img || null, explanation:expl, status:"ok", note:"OK" });
+  });
+  return results;
+}
+function previewTextQuestions(){
+  var ta = document.getElementById("soal-teks-input");
+  var txt = ta ? ta.value : "";
+  if(!txt.trim()){ toast("Tempel dulu teks soal di atas, atau upload file .txt."); return; }
+  pendingQImport = parseTextQuestions(txt);
+  if(!pendingQImport.length){ toast("Tidak ada soal yang terbaca dari teks tersebut."); return; }
+  renderQCSVPreview();
+  var okCount = pendingQImport.filter(function(p){ return p.status === "ok"; }).length;
+  toast("Pratinjau siap: " + okCount + " dari " + pendingQImport.length + " soal valid.");
+}
+function onQuestionTextFile(input){
+  var f = input.files && input.files[0]; if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var ta = document.getElementById("soal-teks-input");
+    if(ta) ta.value = String(reader.result || "");
+    previewTextQuestions();
+  };
+  reader.readAsText(f);
+  input.value = "";
+}
+function clearTextInput(){
+  var ta = document.getElementById("soal-teks-input"); if(ta) ta.value = "";
+  cancelQImport();
+}
+function downloadTemplateSoalTeks(){
+  downloadFile("template-soal-teks.txt", TEXT_TEMPLATE, "text/plain");
+  toast("Template soal teks diunduh.");
 }
 function downloadBankCSV(){
   var lines = ["no,soal,a,b,c,d,e,kunci,gambar"];
